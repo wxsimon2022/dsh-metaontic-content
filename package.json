@@ -53,6 +53,7 @@
     "version:next": "node --experimental-strip-types --input-type=module -e \"import { nextVersion } from './scripts/version.ts'; console.log(nextVersion(process.env.npm_package_version))\"",
     "build": "npm run clean && tsc && node scripts/build-preset.mjs",
     "test": "npm run build && node --experimental-strip-types --test tests/*.test.mjs",
+    "test:dsh": "npm pack && node --test tests/dsh.test-integration.mjs",
     "prepack": "npm run build && node -e \"require('node:fs').mkdirSync('artifacts',{recursive:true})\""
   },
   "devDependencies": {

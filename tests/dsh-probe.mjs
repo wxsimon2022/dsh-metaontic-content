@@ -1,0 +1,50 @@
+// 仅挂在测试专用的临时 profile 内，不随 npm 包分发。
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { createScope } from '@deepseek-ai/dsh-scope'
+
+export const inject = ['agentPresets', 'tools']
+
+export function apply(ctx) {
+  const registry = ctx.agentPresets
+  async function verify() {
+    const manifest = import.meta.resolve('dsh-metaontic-content/package.json')
+    const patch = JSON.parse(readFileSync(new URL('dist/cordis.patch.yml', manifest), 'utf8'))
+    const asset = path => readFileSync(new URL(import.meta.resolve('dsh-metaontic-content/presets/content-creator/' + path)), 'utf8')
+    assert.match(asset('icon'), /<svg/)
+    assert.equal(JSON.parse(asset('locale/en.json')).meta.title, 'Content Creator')
+    const config = patch[0].insert[1].config
+    const id = 'content-creator'
+    const rows = async key => (await registry.list()).filter(row => row.id === key)
+    assert.deepEqual(await rows(id), [{ id, name: config.name, description: config.description }])
+    const key = {}
+    const scope = createScope(ctx, key)
+    try {
+      const count = ctx.tools.getAll(key).length
+      assert.ok(count > 0)
+      await registry.mount(scope.ctx, id)
+      await registry.mount(scope.ctx, id)
+      assert.deepEqual(ctx.tools.getAll(key), [])
+      assert.ok(ctx.tools.getAll().length > 0)
+      console.log('Inherited tools', count, 'after mount 0')
+    } finally {
+      await scope.dispose()
+    }
+    await assert.rejects(registry.register(config), /Duplicate agent preset/)
+    assert.equal((await rows(id)).length, 1)
+    // 用独立 ID 验证相同配置的注销和重挂载，不触碰宿主拥有的原注册。
+    const copy = { ...config, id: id + '-test' }
+    for (let i = 0; i < 2; i++) {
+      const unregister = await registry.register(copy)
+      try {
+        assert.deepEqual(await registry.resolve(copy.id), { id: copy.id })
+      } finally {
+        await unregister()
+      }
+      assert.equal((await rows(copy.id)).length, 0)
+    }
+    console.log('CONTENT_PRESET_OK')
+  }
+  // 宿主的 list() 必须在 Loader 激活阶段结束后执行。
+  setImmediate(() => verify().catch(error => console.error('CONTENT_PRESET_ERROR', error)))
+}
