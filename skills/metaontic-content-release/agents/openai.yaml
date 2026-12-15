@@ -1,0 +1,4 @@
+interface:
+  display_name: "MetaOntic Content 发版"
+  short_description: "核对版本进位、验证 DSH 安装包并发布或核验 npm 版本"
+  default_prompt: "使用 $metaontic-content-release 演练当前版本发版，检查安装包和 DSH 注册，不上传。"

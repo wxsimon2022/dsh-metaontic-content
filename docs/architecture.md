@@ -2,7 +2,7 @@
 
 ## 加载路径
 
-DSH profile 按 package.json 的 dsh.bundle.patch 合并 cordis.patch.yml。补丁通过包名定位根导出 dist/index.js。src/index.ts 只转出 app/plugin 的 name 和 apply。当前配置为空，没有需要保存的选项。
+DSH profile 按 package.json 的 dsh.bundle.patch 合并 dist/cordis.patch.yml。补丁通过包名定位根导出 dist/index.js。src/index.ts 只转出 app/plugin 的 name 和 apply。主入口的配置为空，没有需要保存的选项。
 
 宿主调用 apply(ctx) 后，ctx.effect 的同步回调记录加载日志并返回清理函数。WeakSet 以上下文区分实例，释放时删除标记。初始化异常附带包名和原始 cause。插件没有常驻任务、网络请求或全局监听器。
 
@@ -14,6 +14,19 @@ Web 客户端独立加载 ./client。tsc 使用 legacy 模块检测，保留没�
 - 本地 dsh-metaontic-image 依赖中的 @deepseek-ai/cordis 4.1.0 的 src/fiber.ts、src/logger.ts 定义副作用与日志。@deepseek-ai/dsh-client-ui-plugin-manager 0.2.2-rc.5 的 README.zh.md 说明详情页键。项目只声明使用到的结构类型，不打包宿主库。
 - npm 包通过 files 限制脚本和静态资源，通过 exports 暴露入口、客户端、语言文件和包描述。发布前检查版本、依赖、打包清单和目标宿主。未核实插件市场审核流程。
 
-## 后续扩展
+## 单 Agent 注册与作用域
 
-有实际业务时由 app 装配 businesses 模块。宿主配置可参考视频插件的 Config 导出和补丁 config。需要预设时参考该项目 src/agents/presets/image-creator.ts，通过子路径导出 @deepseek-ai/dsh-agent-preset，并在补丁中声明预设及其配置。当前不注册 Agent。出现复用需求后再提取 platform 适配和 ui 组件，业务模块无需直接依赖浏览器加载器。
+本机 DSH 0.3.0-rc.2 的 app.asar 内含下列 @deepseek-ai 包。依据各包的 lib/index.js 和 README.zh.md，采用与 metaontic-video 预设相同的子路径导出方式。
+
+1. src/agents/content-creator.ts 引入 prompts/content-creator.ts 的完整人设。tsc 编译后，scripts/build-preset.mjs 把原有主入口和一条预设行写到 dist/cordis.patch.yml。补丁使用 YAML 兼容的 JSON 表示，直接包含人设。无需手动同步根目录补丁。预设语言文件和 SVG 通过包子路径提供。
+2. src/agents/preset.ts 转出宿主的 dsh-agent-preset 默认插件。该插件的 Service.init 调用 agentPresets.register，并将注销函数交给 Cordis。宿主拒绝重复 ID。应用层不再手动注册第二次。宿主提供的运行时模块只做不透明类型声明。
+3. dsh-agent-preset-registry 为预设创建独立作用域。新会话选择 content-creator 后沿用宿主模型、会话和上下文，dsh-persona 的 prefix 注入提示词，独立的 compaction 组提供原生压缩。卸载时注册表移除条目，已持有旧版本的会话释放最后一个引用后，宿主才销毁旧子树。
+4. src/agents/text-only.ts 仅在预设子树注入 tools。dsh-tools 的 restrict 将显式 allow 转成 Set，admits 对集合外的继承工具返回 false。空集合屏蔽所有继承工具。该限制由宿主 effect 管理，不给其他预设安装全局拦截器。当前子树不注册业务工具。
+
+限制只针对继承的工具。宿主作用域自行注册的工具可能豁免，用户另行修改预设或安装向会话直接注入工具的扩展后应重新核验。提示词不能替代权限控制。插件未授予 Shell、文件编辑、浏览器、检索、自动发布或付费外部服务工具，宿主原生模型请求仍按用户配置运行。
+
+## 验证及扩展
+
+npm test 检查生成配置、全文摘要、资源导出和原有生命周期。npm run test:dsh 将安装包放入临时 profile，仅启用基础组合包、本插件及测试探针，启用原生预设注册表，无需监听端口。探针检查注册表、作用域挂载、工具可见性及重复 ID 拒绝，并使用独立测试 ID 验证相同定义的注销和重挂载。测试结束删除临时 profile。探针不随 npm 包发布。
+
+后续文字行为优先调整提示词并复核摘要和人工用例。新增工具前先明确授权范围，并重新验证预设与会话作用域。

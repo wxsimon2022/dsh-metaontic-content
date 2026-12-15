@@ -1,6 +1,6 @@
 # MetaOntic Content · MetaOntic 自媒体助手
 
-面向自媒体创作者的 AI 内容创作助手。0.1.0 仅验证 DSH 插件加载和详情页。选题、写作、优化和多平台改写均未实现。无需 API Key，不发起模型请求。
+面向自媒体创作者的 AI 内容创作助手。0.1.1 提供 DSH 原生单 Agent「自媒体创作助手」（Content Creator）。可通过对话讨论选题、生成标题和大纲、直接写作或改稿。加载插件不会调用模型。对话沿用 DSH 的模型和计费配置。
 
 ## 版本规范
 
@@ -16,6 +16,8 @@ npm run typecheck
 npm run build
 npm test
 npm pack --dry-run
+# 装有 DSH 时可运行隔离宿主测试，无需发送对话
+npm run test:dsh
 ```
 
 修改 TypeScript 后重新构建。测试会先重新构建，再通过 Node 内置测试运行器检查入口和生命周期。npm run clean 只删除 dist。npm pack 会自动重建，安装包统一输出至 artifacts/。同版本重新打包会覆盖该目录中的同名文件。
@@ -32,7 +34,9 @@ dsh web --dump-config | grep dsh-metaontic-content
 dsh web
 ```
 
-配置输出应含同名插件条目。启动后在简体中文 Web 界面的插件管理器打开对应组合包详情，检查以下文字。
+配置输出应含插件和预设条目。新建会话，在 Agent 选择器中选择「自媒体创作助手」，确认简介和图标。使用已授权的模型发送“给我 5 个关于故乡的标题”，检查是否只返回标题。更多场景见 [人工验收](docs/agent-acceptance.md)。默认预设不提供检索、文件操作或发图工具。
+
+启动后在简体中文 Web 界面的插件管理器打开对应组合包详情，检查以下文字。
 
 - MetaOntic 自媒体助手
 - 面向自媒体创作者的 AI 内容创作助手。
@@ -44,6 +48,7 @@ dsh web
 
 - src/index.ts 和 src/app/plugin.ts 提供 ESM 入口和 Cordis 生命周期管理。
 - src/client.ts 由宿主模块加载器执行，使用宿主 React 渲染详情页。
-- cordis.patch.yml 声明插件挂载项，locale/ 保存中英文元数据。
+- src/agents/ 保存预设定义、人设和权限限制，presets/icons/ 保存图标。
+- scripts/build-preset.mjs 生成 dist/cordis.patch.yml 和预设语言文件，locale/ 保存插件元数据。
 - dist/ 保存 tsc 生成的脚本，tests/ 保存自动化测试。
 - 源码仓库的 docs/architecture.md 记录接入依据与扩展方式。
