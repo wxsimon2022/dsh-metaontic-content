@@ -1,6 +1,12 @@
 # MetaOntic Content · MetaOntic 自媒体助手
 
+[English](README.en.md) · [使用示例](plugin-detail.md) · [更新日志](CHANGELOG.md)
+
 面向自媒体创作者的 AI 内容创作助手。0.1.1 提供 DSH 原生单 Agent「自媒体创作助手」（Content Creator）。可通过对话讨论选题、生成标题和大纲、直接写作或改稿。加载插件不会调用模型。对话沿用 DSH 的模型和计费配置。
+
+## 授权说明
+
+适用 [MetaOntic Content 源码可见许可协议 1.0](LICENSE)。可查看、学习源码，运行未经修改的软件，免费分享保留全部声明的完整原版。修改或销售所覆盖的源码须事先获得相应权利人书面授权。详见协议全文和[第三方组件说明](THIRD_PARTY_NOTICES.md)。
 
 ## 版本规范
 

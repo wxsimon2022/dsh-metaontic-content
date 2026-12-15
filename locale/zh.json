@@ -1,1 +1,7 @@
-{"meta":{"title":"MetaOntic 自媒体助手","description":"面向自媒体创作者的 AI 内容创作助手。"}}
+{
+  "meta": {
+    "title": "MetaOntic 自媒体助手",
+    "description": "面向自媒体创作者的 AI 内容创作助手。",
+    "detail": "plugin-detail.md"
+  }
+}

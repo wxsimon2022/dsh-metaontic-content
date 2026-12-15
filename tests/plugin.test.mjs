@@ -20,9 +20,21 @@ test('包名、描述、补丁和语言资源一致', () => {
   const patch = read(pkg.dsh.bundle.patch)
   assert.deepEqual(JSON.parse(patch)[0].insert[0], { id: pkg.name, name: pkg.name, config: {} })
   const meta = lang => JSON.parse(read(pkg.exports['./locale/*.json'].replace('*', lang))).meta
-  assert.deepEqual(meta('zh'), { title, description: pkg.description })
+  assert.deepEqual(meta('zh'), { title, description: pkg.description, detail: 'plugin-detail.md' })
+  assert.equal(meta('en').detail, 'plugin-detail.en.md')
   assert.equal(meta('en').title, 'MetaOntic Content')
   assert.ok(meta('en').description)
+})
+
+test('插件图标、详情及授权文档都纳入打包清单', () => {
+  assert.equal(pkg.license, 'SEE LICENSE IN LICENSE')
+  assert.equal(pkg.exports['./icon'], './icon.svg')
+  assert.match(read('icon.svg'), /<svg/)
+  for (const file of ['icon.svg', 'plugin-detail.md', 'plugin-detail.en.md',
+    'LICENSE', 'THIRD_PARTY_NOTICES.md', 'README.en.md', 'CHANGELOG.md']) {
+    assert.ok(pkg.files.includes(file), file)
+    assert.ok(read(file).trim().length > 0, file)
+  }
 })
 
 test('构建入口可导入且导出路径存在', () => {

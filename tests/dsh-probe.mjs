@@ -9,6 +9,12 @@ export function apply(ctx) {
   const registry = ctx.agentPresets
   async function verify() {
     const manifest = import.meta.resolve('dsh-metaontic-content/package.json')
+    const bundleFile = path => readFileSync(new URL(import.meta.resolve('dsh-metaontic-content/' + path)), 'utf8')
+    assert.match(bundleFile('icon'), /<svg/)
+    for (const [lang, title] of [['zh', '自媒体创作助手'], ['en', 'Content Creator']]) {
+      const { meta } = JSON.parse(bundleFile('locale/' + lang + '.json'))
+      assert.ok(readFileSync(new URL(meta.detail, manifest), 'utf8').includes(title))
+    }
     const patch = JSON.parse(readFileSync(new URL('dist/cordis.patch.yml', manifest), 'utf8'))
     const asset = path => readFileSync(new URL(import.meta.resolve('dsh-metaontic-content/presets/content-creator/' + path)), 'utf8')
     assert.match(asset('icon'), /<svg/)

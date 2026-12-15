@@ -1,1 +1,7 @@
-{"meta":{"title":"MetaOntic Content","description":"An AI content creation assistant for independent creators."}}
+{
+  "meta": {
+    "title": "MetaOntic Content",
+    "description": "An AI content creation assistant for independent creators.",
+    "detail": "plugin-detail.en.md"
+  }
+}

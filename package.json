@@ -16,7 +16,8 @@
     "./presets/content-creator": "./dist/agents/preset.js",
     "./presets/content-creator/icon": "./presets/icons/content-creator.svg",
     "./presets/content-creator/locale/*.json": "./dist/locale/*.json",
-    "./text-only": "./dist/agents/text-only.js"
+    "./text-only": "./dist/agents/text-only.js",
+    "./icon": "./icon.svg"
   },
   "files": [
     "dist/*.js",
@@ -26,7 +27,14 @@
     "dist/agents/text-only.js",
     "dist/locale/*.json",
     "dist/cordis.patch.yml",
-    "presets/icons/content-creator.svg"
+    "presets/icons/content-creator.svg",
+    "icon.svg",
+    "plugin-detail.md",
+    "plugin-detail.en.md",
+    "README.en.md",
+    "CHANGELOG.md",
+    "LICENSE",
+    "THIRD_PARTY_NOTICES.md"
   ],
   "keywords": [
     "dsh-plugin",
@@ -58,5 +66,6 @@
   },
   "devDependencies": {
     "typescript": "5.9.3"
-  }
+  },
+  "license": "SEE LICENSE IN LICENSE"
 }

@@ -18,7 +18,7 @@ Web 客户端独立加载 ./client。tsc 使用 legacy 模块检测，保留没�
 
 本机 DSH 0.3.0-rc.2 的 app.asar 内含下列 @deepseek-ai 包。依据各包的 lib/index.js 和 README.zh.md，采用与 metaontic-video 预设相同的子路径导出方式。
 
-1. src/agents/content-creator.ts 引入 prompts/content-creator.ts 的完整人设。tsc 编译后，scripts/build-preset.mjs 把原有主入口和一条预设行写到 dist/cordis.patch.yml。补丁使用 YAML 兼容的 JSON 表示，直接包含人设。无需手动同步根目录补丁。预设语言文件和 SVG 通过包子路径提供。
+1. src/agents/content-creator.ts 通过 prompts/content-creator.ts 兼容入口引入 prompts/index.ts 组合的静态人设。tsc 编译后，scripts/build-preset.mjs 把原有主入口和一条预设行写到 dist/cordis.patch.yml。补丁使用 YAML 兼容的 JSON 表示，直接包含人设。无需手动同步根目录补丁。预设语言文件和 SVG 通过包子路径提供。
 2. src/agents/preset.ts 转出宿主的 dsh-agent-preset 默认插件。该插件的 Service.init 调用 agentPresets.register，并将注销函数交给 Cordis。宿主拒绝重复 ID。应用层不再手动注册第二次。宿主提供的运行时模块只做不透明类型声明。
 3. dsh-agent-preset-registry 为预设创建独立作用域。新会话选择 content-creator 后沿用宿主模型、会话和上下文，dsh-persona 的 prefix 注入提示词，独立的 compaction 组提供原生压缩。卸载时注册表移除条目，已持有旧版本的会话释放最后一个引用后，宿主才销毁旧子树。
 4. src/agents/text-only.ts 仅在预设子树注入 tools。dsh-tools 的 restrict 将显式 allow 转成 Set，admits 对集合外的继承工具返回 false。空集合屏蔽所有继承工具。该限制由宿主 effect 管理，不给其他预设安装全局拦截器。当前子树不注册业务工具。
@@ -30,3 +30,9 @@ Web 客户端独立加载 ./client。tsc 使用 legacy 模块检测，保留没�
 npm test 检查生成配置、全文摘要、资源导出和原有生命周期。npm run test:dsh 将安装包放入临时 profile，仅启用基础组合包、本插件及测试探针，启用原生预设注册表，无需监听端口。探针检查注册表、作用域挂载、工具可见性及重复 ID 拒绝，并使用独立测试 ID 验证相同定义的注销和重挂载。测试结束删除临时 profile。探针不随 npm 包发布。
 
 后续文字行为优先调整提示词并复核摘要和人工用例。新增工具前先明确授权范围，并重新验证预设与会话作用域。
+
+## 微信公众号写作规则
+
+通用人设、意图、交流与上下文之后，wechat/index.ts 按选题、标题、结构、正文、风格、改稿、审校顺序拼接专项规则，最后追加全局真实性和工具边界。适用范围由文本说明，宿主不按关键词切换模块。审校在同次生成内完成。
+
+按 Unicode 码点计数，含换行，第二阶段 2718 字符，第三阶段 2920 字符。合并通用规则后新增的篇幅主要用于八种文体、自然表达、成稿格式与审校。字符数不等同于模型 token 数。参见[公众号写作人工验收](wechat-writing-acceptance.md)。
