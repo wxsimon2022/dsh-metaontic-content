@@ -57,7 +57,7 @@
   },
   "scripts": {
     "clean": "node -e \"require('node:fs').rmSync('dist',{recursive:true,force:true})\"",
-    "typecheck": "tsc --noEmit && tsc --strict --noEmit --target ES2022 scripts/version.ts",
+    "typecheck": "tsc --noEmit && tsc --strict --noEmit --module ES2022 --moduleResolution Bundler --target ES2022 scripts/version.ts",
     "version:next": "node --experimental-strip-types --input-type=module -e \"import { nextVersion } from './scripts/version.ts'; console.log(nextVersion(process.env.npm_package_version))\"",
     "build": "npm run clean && tsc && node scripts/build-preset.mjs",
     "test": "npm run build && node --experimental-strip-types --test tests/*.test.mjs",
@@ -65,7 +65,8 @@
     "prepack": "npm run build && node -e \"require('node:fs').mkdirSync('artifacts',{recursive:true})\""
   },
   "devDependencies": {
-    "typescript": "5.9.3"
+    "typescript": "5.9.3",
+    "@types/node": "20.19.43"
   },
   "license": "SEE LICENSE IN LICENSE"
 }

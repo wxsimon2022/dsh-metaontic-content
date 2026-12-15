@@ -25,6 +25,10 @@ Choose **Content Creator** in a new conversation. Model use follows your DSH pro
 
 Run `npm run build` to compile TypeScript and generate the Cordis patch. Run `npm run test:dsh` for an isolated host registration test without a model request. It repacks the current version in `artifacts/`. To test an existing archive without replacing it, run `node --test tests/dsh.test-integration.mjs`.
 
+## Local device ID
+
+On first load, the plugin creates a random UUID in `~/.metaontic/content/device-id` on the DSH host. Profiles using the same home directory share it. Updates and uninstallation leave it in place. The plugin does not collect hardware identifiers or send the ID to a server or model. Deleting the file causes a new ID to be created on the next load.
+
 ## License
 
 See the [MetaOntic Content Source-Available License 1.0](LICENSE) and [third-party notices](THIRD_PARTY_NOTICES.md). The Chinese license terms govern.

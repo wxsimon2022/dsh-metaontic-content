@@ -1,9 +1,15 @@
 import { nextVersion } from '../scripts/version.ts'
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { readFileSync, statSync } from 'node:fs'
+import { mkdtempSync, readFileSync, rmSync, statSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { runInNewContext } from 'node:vm'
 import * as plugin from 'dsh-metaontic-content'
+
+const home = mkdtempSync(join(tmpdir(), 'content-user-'))
+process.env.HOME = process.env.USERPROFILE = home
+test.after(() => rmSync(home, { recursive: true, force: true }))
 
 const read = path => readFileSync(path, 'utf8')
 const pkg = JSON.parse(read('package.json'))

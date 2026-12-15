@@ -2,6 +2,8 @@
 
 ## 加载路径
 
+src/app/device-id.ts 在主入口首次激活时读取系统用户主目录下的 `.metaontic/content/device-id`。仅当文件不存在时创建 UUID v4，通过同目录硬链接发布完整文件，并发写入者复用已创建的 ID。文件系统必须支持硬链接。格式错误或访问失败会阻止主入口初始化，保留原文件及错误原因。该 ID 用于标识宿主用户环境，不能作为认证凭据。测试使用临时主目录。
+
 DSH profile 按 package.json 的 dsh.bundle.patch 合并 dist/cordis.patch.yml。补丁通过包名定位根导出 dist/index.js。src/index.ts 只转出 app/plugin 的 name 和 apply。主入口的配置为空，没有需要保存的选项。
 
 宿主调用 apply(ctx) 后，ctx.effect 的同步回调记录加载日志并返回清理函数。WeakSet 以上下文区分实例，释放时删除标记。初始化异常附带包名和原始 cause。插件没有常驻任务、网络请求或全局监听器。
