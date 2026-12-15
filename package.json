@@ -1,0 +1,61 @@
+{
+  "name": "dsh-metaontic-content",
+  "version": "0.1.1",
+  "repository": {
+    "type": "git",
+    "url": "git+ssh://git@github.com/wxsimon2022/dsh-metaontic-content.git"
+  },
+  "description": "面向自媒体创作者的 AI 内容创作助手。",
+  "type": "module",
+  "main": "./dist/index.js",
+  "exports": {
+    ".": "./dist/index.js",
+    "./client": "./dist/client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./package.json": "./package.json",
+    "./presets/content-creator": "./dist/agents/preset.js",
+    "./presets/content-creator/icon": "./presets/icons/content-creator.svg",
+    "./presets/content-creator/locale/*.json": "./dist/locale/*.json",
+    "./text-only": "./dist/agents/text-only.js"
+  },
+  "files": [
+    "dist/*.js",
+    "dist/app/*.js",
+    "locale/*.json",
+    "dist/agents/preset.js",
+    "dist/agents/text-only.js",
+    "dist/locale/*.json",
+    "dist/cordis.patch.yml",
+    "presets/icons/content-creator.svg"
+  ],
+  "keywords": [
+    "dsh-plugin",
+    "deepseek-harness"
+  ],
+  "engines": {
+    "node": ">=22.19",
+    "dsh": ">=0.3.0-rc.2"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./dist/cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-plugin-manager"
+      ]
+    }
+  },
+  "scripts": {
+    "clean": "node -e \"require('node:fs').rmSync('dist',{recursive:true,force:true})\"",
+    "typecheck": "tsc --noEmit && tsc --strict --noEmit --target ES2022 scripts/version.ts",
+    "version:next": "node --experimental-strip-types --input-type=module -e \"import { nextVersion } from './scripts/version.ts'; console.log(nextVersion(process.env.npm_package_version))\"",
+    "build": "npm run clean && tsc && node scripts/build-preset.mjs",
+    "test": "npm run build && node --experimental-strip-types --test tests/*.test.mjs",
+    "prepack": "npm run build && node -e \"require('node:fs').mkdirSync('artifacts',{recursive:true})\""
+  },
+  "devDependencies": {
+    "typescript": "5.9.3"
+  }
+}
