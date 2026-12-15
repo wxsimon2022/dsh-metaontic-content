@@ -24,16 +24,16 @@ test('构建补丁只声明一个原生 Agent，配置与源码一致', () => {
   assert.equal(contentCreator.description, '帮助你发现选题、完善创意、撰写文章，让自媒体创作更简单。')
 })
 
-test('原生 persona 收到完整系统提示词，覆盖全部 13 节', () => {
+test('原生 persona 收到完整系统提示词，覆盖通用与公众号规则', () => {
   const persona = preset.config.plugins.find(row => row.name === '@deepseek-ai/dsh-persona')
   assert.equal(persona.config.prefix, systemPrompt)
   assert.deepEqual([...systemPrompt.matchAll(/^## (.+)$/gm)].map(x => x[1]), [
-    '角色定位', '核心原则', '意图识别', '引导式交流', '选题策划', '标题创作', '文章大纲',
-    '写作要求', '真实性要求', '修改与润色', '上下文管理', '工具与能力边界', '输出要求',
+    '角色定位', '核心原则', '意图识别', '引导式交流', '上下文管理', '通用创作',
+    '微信公众号专项规则', '真实性要求', '工具与能力边界',
   ])
-  // 固定用户提供的全文，修改文案须复核后更新摘要。
+  // 固定审核后的组合全文，修改文案须复核后更新摘要。
   assert.equal(hash('sha256', systemPrompt.replaceAll('\r\n', '\n')),
-    'e4cba2068f7b89f0ef4ba3b67058aae1404b296c3a84661bfb1201d79119606b')
+    '2fe74f40275088d1bd05a8a68e876473c36bddd579e3878d69bfcfa1e49cbc45')
 })
 
 test('预设只挂载文字限制、人设和上下文压缩', () => {
