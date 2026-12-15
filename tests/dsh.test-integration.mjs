@@ -9,7 +9,9 @@ import test from 'node:test'
 
 test('DSH 原生注册、工具范围、去重、注销、重挂载及重装保留设备 ID', async () => {
   const home = mkdtempSync(join(tmpdir(), 'content-dsh-'))
-  const env = { ...process.env, HOME: home, USERPROFILE: home, DSH_HOME: home }
+  const env = { ...process.env,
+    METAONTIC_WECHAT_APP_ID: 'test', METAONTIC_WECHAT_APP_SECRET: 'test',
+    METAONTIC_WECHAT_THUMB_MEDIA_ID: 'test', HOME: home, USERPROFILE: home, DSH_HOME: home }
   const dsh = (...args) => execFileSync('dsh', args, {
     encoding: 'utf8', timeout: 15000, env,
   })

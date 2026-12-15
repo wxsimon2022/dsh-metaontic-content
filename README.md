@@ -64,3 +64,13 @@ dsh web
 - 根目录 cordis.patch.yml 持久化维护插件与预设注册项，构建时原样打包。presets/content-creator/locale/ 和 locale/ 分别保存预设和插件元数据。
 - dist/ 保存 tsc 生成的脚本，tests/ 保存自动化测试。
 - 源码仓库的 docs/architecture.md 记录接入依据与扩展方式。
+
+## 同步到微信公众号草稿箱
+
+给启动 DSH 的进程配置以下环境变量，重启后新建「自媒体创作助手」会话。缺少任一项时同步工具关闭。
+
+- `METAONTIC_WECHAT_APP_ID` 填公众号 AppID。
+- `METAONTIC_WECHAT_APP_SECRET` 填对应 AppSecret。请通过本机安全配置注入，勿贴到聊天、代码或日志中。
+- `METAONTIC_WECHAT_THUMB_MEDIA_ID` 填该号已有的永久图片素材 media_id，作为固定封面。
+
+确认公众号有草稿接口权限，并按后台要求配置出口 IP 白名单。定稿后说“把这篇文章同步到公众号草稿箱”，核对审批里的账号尾号、标题和正文，选择仅允许一次。每次成功都会新增一篇草稿，返回 media_id。结果未知时先到后台检查，避免重复。正文按纯文本分段，不上传文内图片，不保留 Markdown 样式，不覆盖旧稿或群发。

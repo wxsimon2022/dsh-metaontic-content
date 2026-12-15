@@ -31,9 +31,11 @@ export function apply(ctx) {
       await registry.mount(scope.ctx, id)
       const prompt = await ctx.systemPrompt.assemble({ scope: key })
       assert.ok(JSON.stringify(prompt).includes('微信公众号专项规则'), '未加载插件提示词')
-      assert.deepEqual(ctx.tools.getAll(key), [])
+      assert.deepEqual(ctx.tools.getAll(key).map(tool => tool.name), ['metaontic_wechat_draft'])
+      assert.ok(!ctx.tools.getAll().some(tool => tool.name === 'metaontic_wechat_draft'))
+      assert.ok(scope.ctx.get('approval')?.request, '缺少审批服务')
       assert.ok(ctx.tools.getAll().length > 0)
-      console.log('Inherited tools', count, 'after mount 0')
+      console.log('Inherited tools', count, 'after mount 1')
     } finally {
       await scope.dispose()
     }

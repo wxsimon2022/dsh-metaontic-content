@@ -1,6 +1,17 @@
+import { createDraft, type Host } from '../app/wechat.js'
+
 export const inject = ['tools']
 
-// 仅由预设子树挂载。restrict 自身是 Cordis effect，随该作用域释放。
-export function apply(ctx: { tools: { restrict(filter: { allow: string[] }): unknown } }): void {
+export function apply(ctx: Host): void {
   ctx.tools.restrict({ allow: [] })
+  const draft = createDraft(ctx, process.env)
+  if (!draft) return
+
+  // 在预设及其会话中只暴露草稿工具，忽略宿主后续新增的工具。
+  ctx.tools.setRoot({
+    get: (name: string) => name === draft.name ? draft : undefined,
+    getAll: () => [draft],
+    include: () => () => {},
+    register: () => { throw new Error('创作助手仅允许公众号草稿工具') },
+  })
 }
