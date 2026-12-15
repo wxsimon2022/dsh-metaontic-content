@@ -1,0 +1,40 @@
+# MetaOntic 自媒体助手
+- insert:
+    # 插件主入口
+    - id: dsh-metaontic-content
+      name: dsh-metaontic-content
+      config: {}
+
+    # 自媒体创作助手
+    - id: preset-content-creator
+      name: dsh-metaontic-content/presets/content-creator
+      config:
+        id: content-creator
+        name: 自媒体创作助手
+        description: 帮助你发现选题、完善创意、撰写文章，让自媒体创作更简单。
+
+        plugins:
+          # 仅限制当前预设继承的工具
+          - id: text-only
+            name: dsh-metaontic-content/text-only
+
+          # 系统提示词由 TypeScript 模块维护
+          - id: persona
+            name: dsh-metaontic-content/persona
+
+          # 隔离当前预设的上下文压缩服务
+          - id: compaction
+            name: cordis:group
+            group: true
+            isolate:
+              compaction: true
+              toolResultPruner: true
+            config:
+              - id: compaction-basic
+                name: '@deepseek-ai/dsh-compaction-basic'
+
+              - id: command-compact
+                name: '@deepseek-ai/dsh-command-compact'
+
+              - id: tool-result-pruner
+                name: '@deepseek-ai/dsh-compaction-tool-result-pruner'

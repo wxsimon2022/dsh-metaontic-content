@@ -30,8 +30,8 @@ test('保留意图、真实性、素材隔离和同次审校规则', () => {
   }
 })
 
-test('预设定义和提示词依赖树只含静态数据及数组拼接', () => {
-  const files = ['content-creator', 'prompts/content-creator', 'prompts/index',
+test('提示词依赖树只含静态数据及数组拼接', () => {
+  const files = ['prompts/content-creator', 'prompts/index',
     ...['base', 'intent', 'interaction', 'boundaries'].map(k => 'prompts/' + k),
     ...['index', ...sections].map(k => 'prompts/wechat/' + k)]
   for (const file of files) {

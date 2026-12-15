@@ -1,3 +1,4 @@
+import { parse } from 'yaml'
 import { nextVersion } from '../scripts/version.ts'
 import test from 'node:test'
 import assert from 'node:assert/strict'
@@ -24,7 +25,7 @@ test('包名、描述、补丁和语言资源一致', () => {
   assert.doesNotThrow(() => nextVersion(pkg.version))
   assert.equal(pkg.description, '面向自媒体创作者的 AI 内容创作助手。')
   const patch = read(pkg.dsh.bundle.patch)
-  assert.deepEqual(JSON.parse(patch)[0].insert[0], { id: pkg.name, name: pkg.name, config: {} })
+  assert.deepEqual(parse(patch)[0].insert[0], { id: pkg.name, name: pkg.name, config: {} })
   const meta = lang => JSON.parse(read(pkg.exports['./locale/*.json'].replace('*', lang))).meta
   assert.deepEqual(meta('zh'), { title, description: pkg.description, detail: 'plugin-detail.md' })
   assert.equal(meta('en').detail, 'plugin-detail.en.md')

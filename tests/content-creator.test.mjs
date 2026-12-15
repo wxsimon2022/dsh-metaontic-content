@@ -1,32 +1,35 @@
+import { parse } from 'yaml'
 import assert from 'node:assert/strict'
 import { hash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import { systemPrompt } from '../dist/agents/prompts/content-creator.js'
-import { contentCreator } from '../dist/agents/content-creator.js'
 import { apply, inject } from 'dsh-metaontic-content/text-only'
 
 const read = path => readFileSync(path, 'utf8')
 const pkg = JSON.parse(read('package.json'))
-const [{ insert }] = JSON.parse(read(pkg.dsh.bundle.patch))
+const [{ insert }] = parse(read(pkg.dsh.bundle.patch))
 const preset = insert[1]
+const contentCreator = preset.config
 const path = 'dsh-metaontic-content/presets/content-creator'
 const asset = suffix => read(new URL(import.meta.resolve(path + suffix)))
 
-test('构建补丁只声明一个原生 Agent，配置与源码一致', () => {
+test('根目录静态补丁只声明一个原生 Agent', () => {
   assert.equal(insert.length, 2)
   assert.equal(preset.id, 'preset-content-creator')
   assert.equal(preset.name, path)
   assert.match(asset(''), /export \{ default \} from ['"]@deepseek-ai\/dsh-agent-preset['"]/)
-  assert.deepEqual(preset.config, contentCreator)
+  assert.equal(pkg.dsh.bundle.patch, './cordis.patch.yml')
+  assert.ok(pkg.files.includes('cordis.patch.yml'))
   assert.equal(contentCreator.id, 'content-creator')
   assert.equal(contentCreator.name, '自媒体创作助手')
   assert.equal(contentCreator.description, '帮助你发现选题、完善创意、撰写文章，让自媒体创作更简单。')
 })
 
-test('原生 persona 收到完整系统提示词，覆盖通用与公众号规则', () => {
-  const persona = preset.config.plugins.find(row => row.name === '@deepseek-ai/dsh-persona')
-  assert.equal(persona.config.prefix, systemPrompt)
+test('静态预设挂载人设模块，完整系统提示词，覆盖通用与公众号规则', () => {
+  const persona = preset.config.plugins.find(row => row.id === 'persona')
+  assert.equal(persona.name, pkg.name + '/persona')
+  assert.equal(persona.config, undefined)
   assert.deepEqual([...systemPrompt.matchAll(/^## (.+)$/gm)].map(x => x[1]), [
     '角色定位', '核心原则', '意图识别', '引导式交流', '上下文管理', '通用创作',
     '微信公众号专项规则', '真实性要求', '工具与能力边界',
@@ -38,7 +41,7 @@ test('原生 persona 收到完整系统提示词，覆盖通用与公众号规�
 
 test('预设只挂载文字限制、人设和上下文压缩', () => {
   assert.deepEqual(preset.config.plugins.map(row => row.name),
-    [pkg.name + '/text-only', '@deepseek-ai/dsh-persona', 'cordis:group'])
+    [pkg.name + '/text-only', pkg.name + '/persona', 'cordis:group'])
   assert.deepEqual(preset.config.plugins[2].config.map(row => row.id),
     ['compaction-basic', 'command-compact', 'tool-result-pruner'])
   assert.deepEqual(inject, ['tools'])

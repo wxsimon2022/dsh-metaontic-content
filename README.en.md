@@ -23,7 +23,7 @@ Choose **Content Creator** in a new conversation. Model use follows your DSH pro
 
 ## Development
 
-Run `npm run build` to compile TypeScript and generate the Cordis patch. Run `npm run test:dsh` for an isolated host registration test without a model request. It repacks the current version in `artifacts/`. To test an existing archive without replacing it, run `node --test tests/dsh.test-integration.mjs`.
+Run `npm run build` to compile TypeScript. The root `cordis.patch.yml` is maintained in source control and packaged unchanged. Run `npm run test:dsh` for an isolated host registration test without a model request. It repacks the current version in `artifacts/`. To test an existing archive without replacing it, run `node --test tests/dsh.test-integration.mjs`.
 
 ## Local device ID
 

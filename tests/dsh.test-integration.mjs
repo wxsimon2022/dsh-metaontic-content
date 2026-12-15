@@ -1,3 +1,4 @@
+import { parse } from 'yaml'
 import { once } from 'node:events'
 import { spawn, execFileSync } from 'node:child_process'
 import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
@@ -26,6 +27,10 @@ test('DSH 原生注册、工具范围、去重、注销、重挂载及重装保�
       writeFileSync(join(probe, 'package.json'), JSON.stringify({
         name: 'content-probe', version: '1.0.0', main: 'index.mjs',
       }))
+      const installed = readFileSync(join(profile, 'node_modules', name, 'cordis.patch.yml'), 'utf8')
+      assert.equal(installed, readFileSync('cordis.patch.yml', 'utf8'))
+      const config = parse(installed)[0].insert[1].config
+      writeFileSync(join(probe, 'preset.json'), JSON.stringify(config))
       copyFileSync('tests/dsh-probe.mjs', join(probe, 'index.mjs'))
       writeFileSync(join(profile, 'cordis.patch.yml'), '- id: agent-preset-registry\n  disabled: false\n- insert:\n    - id: content-probe\n      name: content-probe\n')
       const child = spawn('dsh', ['web'], {

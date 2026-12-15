@@ -61,6 +61,6 @@ dsh web
 - src/index.ts 和 src/app/plugin.ts 提供 ESM 入口和 Cordis 生命周期管理。
 - src/client.ts 由宿主模块加载器执行，使用宿主 React 渲染详情页。
 - src/agents/ 保存预设定义、人设和权限限制，presets/icons/ 保存图标。
-- scripts/build-preset.mjs 生成 dist/cordis.patch.yml 和预设语言文件，locale/ 保存插件元数据。
+- 根目录 cordis.patch.yml 持久化维护插件与预设注册项，构建时原样打包。presets/content-creator/locale/ 和 locale/ 分别保存预设和插件元数据。
 - dist/ 保存 tsc 生成的脚本，tests/ 保存自动化测试。
 - 源码仓库的 docs/architecture.md 记录接入依据与扩展方式。

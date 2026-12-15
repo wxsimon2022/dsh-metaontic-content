@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { createScope } from '@deepseek-ai/dsh-scope'
 
-export const inject = ['agentPresets', 'tools']
+export const inject = ['agentPresets', 'tools', 'systemPrompt']
 
 export function apply(ctx) {
   const registry = ctx.agentPresets
@@ -15,11 +15,10 @@ export function apply(ctx) {
       const { meta } = JSON.parse(bundleFile('locale/' + lang + '.json'))
       assert.ok(readFileSync(new URL(meta.detail, manifest), 'utf8').includes(title))
     }
-    const patch = JSON.parse(readFileSync(new URL('dist/cordis.patch.yml', manifest), 'utf8'))
     const asset = path => readFileSync(new URL(import.meta.resolve('dsh-metaontic-content/presets/content-creator/' + path)), 'utf8')
     assert.match(asset('icon'), /<svg/)
     assert.equal(JSON.parse(asset('locale/en.json')).meta.title, 'Content Creator')
-    const config = patch[0].insert[1].config
+    const config = JSON.parse(readFileSync(new URL('./preset.json', import.meta.url), 'utf8'))
     const id = 'content-creator'
     const rows = async key => (await registry.list()).filter(row => row.id === key)
     assert.deepEqual(await rows(id), [{ id, name: config.name, description: config.description }])
@@ -30,6 +29,8 @@ export function apply(ctx) {
       assert.ok(count > 0)
       await registry.mount(scope.ctx, id)
       await registry.mount(scope.ctx, id)
+      const prompt = await ctx.systemPrompt.assemble({ scope: key })
+      assert.ok(JSON.stringify(prompt).includes('微信公众号专项规则'), '未加载插件提示词')
       assert.deepEqual(ctx.tools.getAll(key), [])
       assert.ok(ctx.tools.getAll().length > 0)
       console.log('Inherited tools', count, 'after mount 0')

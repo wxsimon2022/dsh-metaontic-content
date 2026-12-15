@@ -1,6 +1,6 @@
 {
   "name": "dsh-metaontic-content",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "repository": {
     "type": "git",
     "url": "git+ssh://git@github.com/wxsimon2022/dsh-metaontic-content.git"
@@ -15,9 +15,10 @@
     "./package.json": "./package.json",
     "./presets/content-creator": "./dist/agents/preset.js",
     "./presets/content-creator/icon": "./presets/icons/content-creator.svg",
-    "./presets/content-creator/locale/*.json": "./dist/locale/*.json",
+    "./presets/content-creator/locale/*.json": "./presets/content-creator/locale/*.json",
     "./text-only": "./dist/agents/text-only.js",
-    "./icon": "./icon.svg"
+    "./icon": "./icon.svg",
+    "./persona": "./dist/agents/persona.js"
   },
   "files": [
     "dist/*.js",
@@ -25,8 +26,11 @@
     "locale/*.json",
     "dist/agents/preset.js",
     "dist/agents/text-only.js",
-    "dist/locale/*.json",
-    "dist/cordis.patch.yml",
+    "dist/agents/persona.js",
+    "dist/agents/prompts/*.js",
+    "dist/agents/prompts/wechat/*.js",
+    "presets/content-creator/locale/*.json",
+    "cordis.patch.yml",
     "presets/icons/content-creator.svg",
     "icon.svg",
     "plugin-detail.md",
@@ -46,7 +50,7 @@
   },
   "dsh": {
     "bundle": {
-      "patch": "./dist/cordis.patch.yml"
+      "patch": "./cordis.patch.yml"
     },
     "client": {
       "platform": "web",
@@ -59,14 +63,15 @@
     "clean": "node -e \"require('node:fs').rmSync('dist',{recursive:true,force:true})\"",
     "typecheck": "tsc --noEmit && tsc --strict --noEmit --module ES2022 --moduleResolution Bundler --target ES2022 scripts/version.ts",
     "version:next": "node --experimental-strip-types --input-type=module -e \"import { nextVersion } from './scripts/version.ts'; console.log(nextVersion(process.env.npm_package_version))\"",
-    "build": "npm run clean && tsc && node scripts/build-preset.mjs",
+    "build": "npm run clean && tsc",
     "test": "npm run build && node --experimental-strip-types --test tests/*.test.mjs",
     "test:dsh": "npm pack && node --test tests/dsh.test-integration.mjs",
     "prepack": "npm run build && node -e \"require('node:fs').mkdirSync('artifacts',{recursive:true})\""
   },
   "devDependencies": {
+    "@types/node": "20.19.43",
     "typescript": "5.9.3",
-    "@types/node": "20.19.43"
+    "yaml": "2.9.1"
   },
   "license": "SEE LICENSE IN LICENSE"
 }
