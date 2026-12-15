@@ -1,0 +1,32 @@
+{
+  "name": "dsh-metaontic-content",
+  "version": "0.1.0",
+  "repository": {
+    "type": "git",
+    "url": "git+ssh://git@github.com/wxsimon2022/dsh-metaontic-content.git"
+  },
+  "description": "面向自媒体创作者的 AI 内容创作助手。",
+  "type": "module",
+  "main": "./dist/index.js",
+  "exports": {
+    ".": "./dist/index.js",
+    "./client": "./dist/client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./package.json": "./package.json"
+  },
+  "files": ["dist/*.js", "dist/app/*.js", "locale/*.json", "cordis.patch.yml"],
+  "keywords": ["dsh-plugin", "deepseek-harness"],
+  "engines": {"node": ">=22.19", "dsh": ">=0.3.0-rc.2"},
+  "dsh": {
+    "bundle": {"patch": "./cordis.patch.yml"},
+    "client": {"platform": "web", "inject": ["@deepseek-ai/dsh-client-ui-plugin-manager"]}
+  },
+  "scripts": {
+    "clean": "node -e \"require('node:fs').rmSync('dist',{recursive:true,force:true})\"",
+    "typecheck": "tsc --noEmit",
+    "build": "npm run clean && tsc",
+    "test": "npm run build && node --test tests/*.test.mjs",
+    "prepack": "npm run build"
+  },
+  "devDependencies": {"typescript": "5.9.3"}
+}

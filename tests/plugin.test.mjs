@@ -1,0 +1,119 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { readFileSync, statSync } from 'node:fs'
+import { runInNewContext } from 'node:vm'
+import * as plugin from 'dsh-metaontic-content'
+
+const read = path => readFileSync(path, 'utf8')
+const pkg = JSON.parse(read('package.json'))
+const title = 'MetaOntic 自媒体助手'
+const ready = '插件已成功加载。'
+
+test('包名、描述、补丁和语言资源一致', () => {
+  assert.equal(pkg.name, 'dsh-metaontic-content')
+  assert.equal(pkg.version, '0.1.0')
+  assert.equal(pkg.description, '面向自媒体创作者的 AI 内容创作助手。')
+  const patch = read(pkg.dsh.bundle.patch)
+  for (const field of ['id', 'name']) assert.ok(patch.includes(field + ': ' + pkg.name))
+  const meta = lang => JSON.parse(read(pkg.exports['./locale/*.json'].replace('*', lang))).meta
+  assert.deepEqual(meta('zh'), { title, description: pkg.description })
+  assert.equal(meta('en').title, 'MetaOntic Content')
+  assert.ok(meta('en').description)
+})
+
+test('构建入口可导入且导出路径存在', () => {
+  assert.equal(pkg.main, pkg.exports['.'])
+  assert.equal(plugin.name, pkg.name)
+  assert.equal(typeof plugin.apply, 'function')
+  for (const path of Object.values(pkg.exports)) {
+    if (!path.includes('*')) assert.ok(statSync(path).size > 0)
+  }
+})
+
+function context() {
+  const effects = []
+  const messages = []
+  return {
+    messages, effects,
+    logger: { info: message => messages.push(message) },
+    effect(start) { effects.push(start()) },
+    unload() { for (const dispose of effects.splice(0).reverse()) dispose() },
+  }
+}
+
+test('初始化不依赖配置，各上下文独立', () => {
+  for (const ctx of [context(), context()]) {
+    plugin.apply(ctx)
+    assert.deepEqual(ctx.messages, [title + '：' + ready])
+    ctx.unload()
+  }
+})
+
+test('同一上下文重复初始化只挂载一次，卸载后能再次挂载', () => {
+  const ctx = context()
+  plugin.apply(ctx)
+  plugin.apply(ctx)
+  assert.equal(ctx.effects.length, 1)
+  assert.equal(ctx.messages.length, 1)
+  ctx.unload()
+  plugin.apply(ctx)
+  assert.equal(ctx.messages.length, 2)
+  ctx.unload()
+})
+
+test('初始化失败保留原因并可重试', () => {
+  const ctx = context()
+  const cause = new Error('logger')
+  const logger = ctx.logger
+  ctx.logger = { info() { throw cause } }
+  assert.throws(() => plugin.apply(ctx), { message: pkg.name + ' 宿主初始化失败', cause })
+  ctx.logger = logger
+  plugin.apply(ctx)
+  assert.equal(ctx.effects.length, 1)
+  ctx.unload()
+})
+
+function client() {
+  let entry
+  const window = { __ModuleLoader__: { load(value) { entry = value } } }
+  runInNewContext(read(pkg.exports['./client']), { window })
+  assert.equal(entry.id, pkg.name)
+  return entry.factory(key => {
+    assert.equal(key, 'react')
+    return { createElement: (_, props, ...children) => children.join('\n') }
+  })
+}
+
+test('详情页按包名注册，重复加载、释放和重挂载', () => {
+  const ui = client()
+  assert.deepEqual([...ui.inject], ['slots'])
+  const ctx = context()
+  let count = 0
+  ctx.slots = {
+    inject(slot, mount) {
+      assert.equal(slot, 'plugins.bundle.config')
+      return mount()
+    },
+    register(options, page) {
+      assert.deepEqual({ ...options }, { name: 'plugins.bundle.config', key: pkg.name })
+      assert.equal(page(), [title, pkg.description, ready].join('\n'))
+      count++
+      return () => { count-- }
+    },
+  }
+  for (let i = 0; i < 2; i++) {
+    ui.apply(ctx)
+    ui.apply(ctx)
+    assert.equal(count, 1)
+    ctx.unload()
+    assert.equal(count, 0)
+  }
+})
+
+test('详情页注册失败时给出插件名和原因', () => {
+  const ctx = context()
+  const cause = new Error('slot')
+  ctx.slots = { inject() { throw cause } }
+  assert.throws(() => client().apply(ctx), { message: pkg.name + ' 详情页注册失败', cause })
+  assert.equal(ctx.effects.length, 0)
+})
