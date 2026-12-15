@@ -103,7 +103,7 @@ function client() {
   assert.equal(entry.id, pkg.name)
   return entry.factory(key => {
     assert.equal(key, 'react')
-    return { createElement: (_, props, ...children) => children.join('\n') }
+    return { useState: value => [value], useEffect() {}, createElement: (_, props, ...children) => children.join('\n') }
   })
 }
 
@@ -119,7 +119,7 @@ test('详情页按包名注册，重复加载、释放和重挂载', () => {
     },
     register(options, page) {
       assert.deepEqual({ ...options }, { name: 'plugins.bundle.config', key: pkg.name })
-      assert.equal(page(), [title, pkg.description, ready].join('\n'))
+      assert.match(page(), /微信公众号设置[\s\S]*正在加载设置/)
       count++
       return () => { count-- }
     },

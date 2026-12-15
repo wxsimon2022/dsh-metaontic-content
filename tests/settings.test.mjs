@@ -1,0 +1,84 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { mkdtempSync, rmSync, statSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { Readable } from 'node:stream'
+import { settingsRoute } from '../dist/app/settings.js'
+import { apply } from '../dist/agents/text-only.js'
+
+const home = mkdtempSync(join(tmpdir(), 'content-settings-'))
+process.env.HOME = process.env.USERPROFILE = home
+for (const key of Object.keys(process.env)) if (key.startsWith('METAONTIC_WECHAT_')) delete process.env[key]
+test.after(() => rmSync(home, { recursive: true, force: true }))
+
+async function request(action, args = {}, expected = 200, address = '127.0.0.1') {
+  const req = Object.assign(Readable.from([Buffer.from(JSON.stringify({ action, ...args }))]), {
+    method: 'POST', socket: { remoteAddress: address },
+    headers: { 'content-type': 'application/json', 'x-metaontic-settings': '1' },
+  })
+  let body, status
+  await settingsRoute.handler(req, { writeHead(code) { status = code }, end(text) { body = text } },
+    { signal: new AbortController().signal })
+  assert.equal(status, expected, body)
+  assert.doesNotMatch(body, /test-secret|test-token/)
+  return JSON.parse(body)
+}
+
+test('多账号即时生效，密钥隔离，指定目标后只上传本次附件', async t => {
+  let root, reason
+  const ctx = {
+    tools: { restrict() {}, setRoot(value) { root = value } },
+    get: key => key === 'approval' ? { request: async input => { reason = input.reason; return 'allowed-once' } }
+      : { readImage: async ref => {
+        assert.equal(ref.attachmentId, 'latest')
+        return { data: Buffer.from('89504e470d0a1a0a', 'hex') }
+      } },
+  }
+  apply(ctx)
+  assert.deepEqual(root.getAll(), [])
+  const a = { name: '账号甲', appid: 'wx123', secret: 'test-secret' }
+  const b = { name: '账号乙', appid: 'wx456', secret: 'test-secret-b' }
+  await request('save', a, 403, '192.0.2.1')
+  assert.deepEqual((await request('status')).accounts, [])
+  for (const name of [undefined, '   ', 123]) {
+    assert.equal((await request('save', { ...a, name }, 400)).error, '请填写公众号名称')
+  }
+  assert.equal((await request('save', { ...a, name: '  账号甲  ' })).accounts[0].name, a.name)
+  await request('save', { ...b, name: a.name }, 400)
+  await request('save', { ...b, secret: '' }, 400)
+  await request('save', b)
+  await request('save', { ...b, edit: b.appid, secret: '' })
+  assert.equal(statSync(join(home, '.metaontic/content/wechat.json')).mode & 0o777, 0o600)
+  const calls = []
+  t.mock.method(globalThis, 'fetch', async (url, options) => {
+    calls.push(new URL(url).pathname)
+    if (url.endsWith('/stable_token')) {
+      assert.equal(JSON.parse(options.body).secret, b.secret)
+      return Response.json({ access_token: 'test-token' })
+    }
+    assert.equal(new URL(url).searchParams.get('access_token'), 'test-token')
+    if (url.includes('add_material')) {
+      assert.equal(options.body.get('media').type, 'image/png')
+      return Response.json({ media_id: 'cover-id' })
+    }
+    assert.equal(JSON.parse(options.body).articles[0].thumb_media_id, 'cover-id')
+    return Response.json({ media_id: 'draft-id' })
+  })
+  assert.equal((await request('test', { appid: b.appid, secret: '' })).connected, true)
+  const messages = [{ source: { kind: 'user' }, content: [{ type: 'image', attachment: { attachmentId: 'old' } }] },
+    { source: { kind: 'user' }, content: [] }]
+  const exec = { agent: { session: { deriveMessages: () => messages } }, signal: new AbortController().signal }
+  const run = account => root.getAll()[0].execute({ title: '文', content: '内容', account }, exec)
+  assert.match(await run(), /请先指定/)
+  assert.match(await run(b.name), /未同步/)
+  assert.equal(calls.length, 1)
+  messages[1].content.push({ type: 'image', attachment: { attachmentId: 'latest' } })
+  assert.match(await run(b.name), /draft-id/)
+  assert.match(reason, /账号乙/)
+  assert.deepEqual(calls.slice(1), ['/cgi-bin/stable_token', '/cgi-bin/material/add_material', '/cgi-bin/draft/add'])
+  await request('remove', b)
+  assert.equal(root.getAll().length, 1)
+  await request('remove', a)
+  assert.deepEqual(root.getAll(), [])
+})

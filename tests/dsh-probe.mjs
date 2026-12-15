@@ -34,6 +34,7 @@ export function apply(ctx) {
       assert.deepEqual(ctx.tools.getAll(key).map(tool => tool.name), ['metaontic_wechat_draft'])
       assert.ok(!ctx.tools.getAll().some(tool => tool.name === 'metaontic_wechat_draft'))
       assert.ok(scope.ctx.get('approval')?.request, '缺少审批服务')
+      assert.ok(scope.ctx.get('attachments')?.readImage, '缺少附件服务')
       assert.ok(ctx.tools.getAll().length > 0)
       console.log('Inherited tools', count, 'after mount 1')
     } finally {

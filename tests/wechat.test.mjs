@@ -5,12 +5,9 @@ import { createDraft } from '../dist/app/wechat.js'
 test('同步需要单次审批，正文转义，失败不泄露凭据或重试', async t => {
   let decision = 'denied'
   const ctx = { get: () => ({ request: async () => decision }) }
-  assert.equal(createDraft(ctx, {}), undefined)
-  const tool = createDraft(ctx, {
-    METAONTIC_WECHAT_APP_ID: 'appid', METAONTIC_WECHAT_APP_SECRET: 'secret',
-    METAONTIC_WECHAT_THUMB_MEDIA_ID: 'cover',
-  })
-  const run = () => tool.execute({ title: '标题', content: '<图>\n正文' },
+  assert.equal(createDraft(ctx, () => []), undefined)
+  const tool = createDraft(ctx, () => [{ name: '测试', appid: 'appid', secret: 'secret' }])
+  const run = () => tool.execute({ title: '标题', coverId: 'cover', content: '<图>\n正文' },
     { agent: {}, signal: new AbortController().signal, callId: 'test' })
   const calls = []
   let reply = { media_id: 'draft-id' }

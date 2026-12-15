@@ -18,7 +18,7 @@ test('DSH 原生注册、工具范围、去重、注销、重挂载及重装保�
   try {
     const { name, version } = JSON.parse(readFileSync('package.json', 'utf8'))
     async function installAndBoot() {
-      dsh('plugin', '--profile', 'web', 'add', resolve('artifacts', name + '-' + version + '.tgz'), '--offline')
+      dsh('plugin', '--profile', 'web', 'add', resolve(process.env.CONTENT_ARTIFACTS || 'artifacts', name + '-' + version + '.tgz'), '--offline')
       const profile = join(home, 'profiles/web')
       const manifest = join(profile, 'package.json')
       const pkg = JSON.parse(readFileSync(manifest, 'utf8'))

@@ -46,7 +46,7 @@ test('预设只挂载文字限制、人设和上下文压缩', () => {
     ['compaction-basic', 'command-compact', 'tool-result-pruner'])
   assert.deepEqual(inject, ['tools'])
   const requests = []
-  apply({ tools: { restrict: filter => requests.push(filter) } })
+  apply({ tools: { setRoot() {}, restrict: filter => requests.push(filter) } })
   assert.deepEqual(requests, [{ allow: [] }])
   assert.throws(() => apply({}), TypeError)
 })
