@@ -1,13 +1,13 @@
 // DSH 将客户端作为普通脚本执行，依赖由宿主的模块加载器提供。
 ;(() => {
   const id = 'dsh-metaontic-content'
-  const slot = 'plugins.bundle.config'
+  const slot = 'settings.section'
   type Dispose = () => void
   interface ClientContext {
     effect(start: () => Dispose, label: string): unknown
     slots: {
       inject(key: string, mount: () => Dispose): Dispose
-      register(options: { name: string, key: string }, page: () => unknown): Dispose
+      register(options: { name: string, id: string, order: number, label: () => string }, page: () => unknown): Dispose
     }
   }
   type React = { createElement(tag: string, props: Record<string, unknown> | null, ...children: unknown[]): unknown
@@ -156,7 +156,9 @@
           try {
             ctx.effect(() => {
               const dispose = ctx.slots.inject(slot, () =>
-                ctx.slots.register({ name: slot, key: id }, Page))
+                ctx.slots.register({
+                  name: slot, id: id + '-wechat', order: 650, label: () => '微信公众号',
+                }, Page))
               active.add(ctx)
               return () => {
                 active.delete(ctx)
@@ -164,7 +166,7 @@
               }
             }, id)
           } catch (cause) {
-            throw new Error(id + ' 详情页注册失败', { cause })
+            throw new Error(id + ' 公众号设置页注册失败', { cause })
           }
         },
       }

@@ -107,18 +107,22 @@ function client() {
   })
 }
 
-test('详情页按包名注册，重复加载、释放和重挂载', () => {
+test('公众号独立设置页注册，重复加载、释放和重挂载', () => {
   const ui = client()
   assert.deepEqual([...ui.inject], ['slots'])
   const ctx = context()
   let count = 0
   ctx.slots = {
     inject(slot, mount) {
-      assert.equal(slot, 'plugins.bundle.config')
+      assert.equal(slot, 'settings.section')
       return mount()
     },
     register(options, page) {
-      assert.deepEqual({ ...options }, { name: 'plugins.bundle.config', key: pkg.name })
+      assert.equal(options.name, 'settings.section')
+      assert.equal(options.id, pkg.name + '-wechat')
+      assert.equal(options.label(), '微信公众号')
+      assert.equal(typeof options.order, 'number')
+      assert.ok(pkg.dsh.client.inject.includes('@deepseek-ai/dsh-client-ui-settings'))
       assert.match(page(), /微信公众号设置[\s\S]*正在加载设置/)
       count++
       return () => { count-- }
@@ -133,10 +137,10 @@ test('详情页按包名注册，重复加载、释放和重挂载', () => {
   }
 })
 
-test('详情页注册失败时给出插件名和原因', () => {
+test('公众号设置页注册失败时给出插件名和原因', () => {
   const ctx = context()
   const cause = new Error('slot')
   ctx.slots = { inject() { throw cause } }
-  assert.throws(() => client().apply(ctx), { message: pkg.name + ' 详情页注册失败', cause })
+  assert.throws(() => client().apply(ctx), { message: pkg.name + ' 公众号设置页注册失败', cause })
   assert.equal(ctx.effects.length, 0)
 })

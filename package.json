@@ -1,6 +1,6 @@
 {
   "name": "dsh-metaontic-content",
-  "version": "0.1.6",
+  "version": "0.1.7",
   "repository": {
     "type": "git",
     "url": "git+ssh://git@github.com/wxsimon2022/dsh-metaontic-content.git"
@@ -55,7 +55,7 @@
     "client": {
       "platform": "web",
       "inject": [
-        "@deepseek-ai/dsh-client-ui-plugin-manager"
+        "@deepseek-ai/dsh-client-ui-settings"
       ]
     }
   },

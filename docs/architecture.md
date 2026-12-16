@@ -8,12 +8,12 @@ DSH profile 按 package.json 的 dsh.bundle.patch 合并根目录 cordis.patch.y
 
 宿主调用 apply(ctx) 后，ctx.effect 的同步回调记录加载日志并返回清理函数。WeakSet 以上下文区分实例，释放时删除标记。初始化异常附带包名和原始 cause。插件没有常驻任务、网络请求或全局监听器。
 
-Web 客户端独立加载 ./client。tsc 使用 legacy 模块检测，保留没有 import/export 的普通客户端脚本。window.__ModuleLoader__.load 注册工厂，工厂从宿主取得 React 并声明 slots 依赖。ctx.slots.inject 等待插件管理器提供 plugins.bundle.config，ctx.slots.register 以包名为键挂载页面。ctx.effect 托管注入返回的清理函数。页面提示表示客户端挂载成功，未跨进程查询后端。元数据支持 zh 和 en，验证页固定简体中文。
+Web 客户端独立加载 ./client。tsc 使用 legacy 模块检测，保留没有 import/export 的普通客户端脚本。window.__ModuleLoader__.load 注册工厂，工厂从宿主取得 React 并声明 slots 依赖。ctx.slots.inject 等待 settings.section，使用独立 ID dsh-metaontic-content-wechat 注册「微信公众号」页面。插件管理器可按注册模块关联同一页面。ctx.effect 托管清理函数。页面通过本机认证接口管理公众号，密钥不回显。元数据支持 zh 和 en，验证页固定简体中文。
 
 ## 依据与发布边界
 
 - 本地 metaontic-video 4.6.70 的 package.json、cordis.patch.yml、src/client.ts、src/platform/settings/client.ts 提供组合包、客户端工厂和槽位示例。
-- 本地 dsh-metaontic-image 依赖中的 @deepseek-ai/cordis 4.1.0 的 src/fiber.ts、src/logger.ts 定义副作用与日志。@deepseek-ai/dsh-client-ui-plugin-manager 0.2.2-rc.5 的 README.zh.md 说明详情页键。项目只声明使用到的结构类型，不打包宿主库。
+- 本地 dsh-metaontic-image 依赖中的 @deepseek-ai/cordis 4.1.0 的 src/fiber.ts、src/logger.ts 定义副作用与日志。@deepseek-ai/dsh-client-ui-settings 0.3.0-rc.2 的 src/client/contract/slots.ts 定义设置页注册接口。项目只声明使用到的结构类型，不打包宿主库。
 - npm 包通过 files 限制脚本和静态资源，通过 exports 暴露入口、客户端、语言文件和包描述。发布前检查版本、依赖、打包清单和目标宿主。未核实插件市场审核流程。
 
 ## 单 Agent 注册与作用域
