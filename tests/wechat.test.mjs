@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { createDraft } from '../dist/app/wechat.js'
+import { createDraft } from '../dist/features/wechat/draft.js'
 
 test('同步需要单次审批，正文转义，失败不泄露凭据或重试', async t => {
   let decision = 'denied'
@@ -52,7 +52,7 @@ test('排版主题随草稿一起审批，拒绝非法主题和没有正文的�
   await run()
   await run('warm')
   assert.match(approvals[0], /青绿/)
-  assert.match(approvals[1], /暖棕/)
+  assert.match(approvals[1], /温暖人文/)
   assert.equal(drafts.length, 2)
   assert.match(drafts[0], /#12665f/)
   assert.match(drafts[1], /#90522f/)

@@ -1,6 +1,6 @@
 {
   "name": "dsh-metaontic-content",
-  "version": "0.1.11",
+  "version": "0.1.12",
   "repository": {
     "type": "git",
     "url": "git+ssh://git@github.com/wxsimon2022/dsh-metaontic-content.git"
@@ -10,7 +10,7 @@
   "main": "./dist/index.js",
   "exports": {
     ".": "./dist/index.js",
-    "./client": "./dist/client.js",
+    "./client": "./dist/client/index.js",
     "./locale/*.json": "./locale/*.json",
     "./package.json": "./package.json",
     "./presets/content-creator": "./dist/agents/preset.js",
@@ -22,13 +22,10 @@
   },
   "files": [
     "dist/*.js",
-    "dist/app/*.js",
     "locale/*.json",
     "dist/agents/preset.js",
     "dist/agents/text-only.js",
     "dist/agents/persona.js",
-    "dist/agents/prompts/*.js",
-    "dist/agents/prompts/wechat/*.js",
     "presets/content-creator/locale/*.json",
     "cordis.patch.yml",
     "presets/icons/content-creator.svg",
@@ -38,7 +35,13 @@
     "README.en.md",
     "CHANGELOG.md",
     "LICENSE",
-    "THIRD_PARTY_NOTICES.md"
+    "THIRD_PARTY_NOTICES.md",
+    "dist/runtime/*.js",
+    "dist/features/wechat/*.js",
+    "dist/features/content/prompts/*.js",
+    "dist/features/content/prompts/wechat/*.js",
+    "dist/client/**/*.js",
+    "dist/client/*.js"
   ],
   "keywords": [
     "dsh-plugin",

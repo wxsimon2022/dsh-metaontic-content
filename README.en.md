@@ -21,7 +21,18 @@ Install the npm package [dsh-metaontic-content](https://www.npmjs.com/package/ds
 
 ## Format articles for WeChat
 
-Format headings, bold text, quotes, lists, and dividers with spacing for mobile reading. Drafts use the teal theme by default. You can also choose warm brown or plain text. Formatting alone keeps the article in the conversation.
+Before drafting a new WeChat article, the assistant recommends a theme. Reply with a number, name, or “you decide”. Specify a theme up front to skip the menu. Ideas, headlines, outlines, and partial edits skip this step.
+
+1. Business Blue
+2. Fresh Teal
+3. Warm Brown
+4. Minimal Monochrome
+5. Classic Red
+6. Soft Violet
+7. Vibrant Orange
+8. Plain Text
+
+Paste your article body into the layout preview in WeChat Official Account settings to compare styles. Return to the conversation to switch themes without rewriting the article. Drafts use the selected theme, with Fresh Teal as the fallback for existing articles.
 
 ## Save drafts to WeChat Official Accounts
 

@@ -4,7 +4,7 @@ import { mkdtempSync, readdirSync, rmSync, statSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { Readable } from 'node:stream'
-import { settingsRoute } from '../dist/app/settings.js'
+import { settingsRoute } from '../dist/runtime/settings.js'
 import { apply } from '../dist/agents/text-only.js'
 
 const home = mkdtempSync(join(tmpdir(), 'content-settings-'))
@@ -104,7 +104,7 @@ test('查询出口 IP 不发送账号凭据，忽略无效响应，鉴权时优�
 })
 
 test('本机令牌隔离，遵循微信有效期和 7200 秒上限', async t => {
-  const { cacheToken, readToken } = await import('../dist/app/token-cache.js')
+  const { cacheToken, readToken } = await import('../dist/runtime/token-cache.js')
   let now = Date.now()
   t.mock.method(Date, 'now', () => now)
   cacheToken('a', 's', now, 'long', 9000)
@@ -117,4 +117,40 @@ test('本机令牌隔离，遵循微信有效期和 7200 秒上限', async t => 
   assert.equal(readToken('a', 's'), 'long')
   now++
   assert.equal(readToken('a', 's'), undefined)
+})
+
+test('八款排版的会话编号、预览、审批和微信提交一致，预览不访问微信', async t => {
+  const { systemPrompt } = await import('../dist/features/content/prompts/index.js')
+  const { createDraft } = await import('../dist/features/wechat/draft.js')
+  const { layouts } = await request('status')
+  const text = '## 早上\n> 你好\n**今天** <b>\n---\n' + '正文'.repeat(800)
+  const previews = new Set()
+  let approval, draft, calls = 0
+  const tool = createDraft({ get: () => ({ request: async ({ reason }) => {
+    approval = reason
+    return 'allowed-once'
+  } }) }, () => [{ appid: 'preview', name: '订阅号', secret: 'secret' }])
+  t.mock.method(globalThis, 'fetch', async (url, opts) => {
+    calls++
+    if (url.endsWith('stable_token')) return Response.json({ access_token: 'token' })
+    draft = JSON.parse(opts.body).articles[0].content
+    return Response.json({ media_id: 'ok' })
+  })
+  assert.deepEqual(Object.keys(layouts), ['tech', 'smart', 'warm', 'mono', 'red', 'violet', 'orange', 'plain'])
+  assert.deepEqual(tool.parameters.properties.layout.enum, Object.keys(layouts))
+  for (const [i, [layout, name]] of Object.entries(layouts).entries()) {
+    assert.ok(systemPrompt.includes('\n' + (i + 1) + ' ' + name + ' ·'))
+    const before = calls
+    const { html } = await request('preview', { text, layout })
+    assert.equal(calls, before)
+    assert.ok(html.includes('&lt;b&gt;'))
+    previews.add(html)
+    await tool.execute({ title: '文章', content: text, layout, coverId: 'cover' },
+      { agent: {}, signal: new AbortController().signal, callId: 'test' })
+    assert.ok(approval.includes(name))
+    assert.equal(draft, html)
+  }
+  assert.equal(previews.size, 8)
+  await request('preview', { text: '正文', layout: 'constructor' }, 400)
+  await request('save', { text }, 413)
 })

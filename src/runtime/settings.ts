@@ -1,3 +1,4 @@
+import { formatArticle, isLayout, layouts } from '../features/wechat/layout.js'
 import { clearToken } from './token-cache.js'
 import { isIPv4 } from 'node:net'
 import { randomUUID } from 'node:crypto'
@@ -5,7 +6,7 @@ import { mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
-import { authenticate } from './wechat.js'
+import { authenticate } from '../features/wechat/draft.js'
 
 export interface Account { name: string; appid: string; secret: string; source?: 'env' }
 const directory = () => join(homedir(), '.metaontic', 'content')
@@ -56,7 +57,13 @@ function field(value: unknown) {
 }
 
 async function handle(input: Record<string, unknown>, signal: AbortSignal) {
-  if (input.action === 'status') return status()
+  if (input.action === 'status') return { ...status(), layouts }
+  if (input.action === 'preview') {
+    if (!isLayout(input.layout) || typeof input.text !== 'string' || !input.text.trim()) {
+      throw new InputError('请选择排版并填写预览正文')
+    }
+    return { html: formatArticle('', input.text, input.layout) }
+  }
   if (input.action === 'publicIp') {
     try {
       const response = await fetch('https://api.ipify.org', {
@@ -118,10 +125,12 @@ export const settingsRoute = {
       let size = 0
       for await (const chunk of req) {
         size += chunk.length
-        if (size > 4096) return reply(413, { error: '请求过大' })
+        if (size > 128 * 1024) return reply(413, { error: '请求过大' })
         chunks.push(chunk)
       }
-      reply(200, await handle(JSON.parse(Buffer.concat(chunks).toString()), peer.signal))
+      const input = JSON.parse(Buffer.concat(chunks).toString())
+      if (size > 4096 && input?.action !== 'preview') return reply(413, { error: '请求过大' })
+      reply(200, await handle(input, peer.signal))
     } catch (error) {
       if (error instanceof InputError) return reply(400, { error: error.message })
       reply(500, { error: '操作失败，请检查本地配置文件权限或微信网络连接' })

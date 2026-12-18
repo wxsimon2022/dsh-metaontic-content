@@ -15,7 +15,7 @@ function user(t) {
 const file = home => join(home, '.metaontic/content/device-id')
 async function load(home, profile = 'web', cwd = process.cwd()) {
   const { stdout } = await run(process.execPath, ['--input-type=module', '-e', `
-    import { getDeviceId } from './dist/app/device-id.js'
+    import { getDeviceId } from './dist/runtime/device-id.js'
     process.stdout.write(getDeviceId())
   `], { cwd, env: { ...process.env, HOME: home, USERPROFILE: home, DSH_HOME: join(home, profile) } })
   return stdout
@@ -36,7 +36,7 @@ test('切换 profile、替换安装目录和版本后保留原 ID 文件', async
   const id = await load(home)
   const before = statSync(file(home))
   const updated = user(t)
-  cpSync('dist/app', join(updated, 'dist/app'), { recursive: true })
+  cpSync('dist/runtime', join(updated, 'dist/runtime'), { recursive: true })
   writeFileSync(join(updated, 'package.json'), JSON.stringify({ type: 'module', version: '2.0.0' }))
   assert.equal(await load(home, 'other', updated), id)
   assert.equal(statSync(file(home)).mtimeMs, before.mtimeMs)

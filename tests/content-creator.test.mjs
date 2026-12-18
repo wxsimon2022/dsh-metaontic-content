@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { hash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
-import { systemPrompt } from '../dist/agents/prompts/content-creator.js'
+import { systemPrompt } from '../dist/features/content/prompts/content-creator.js'
 import { apply, inject } from 'dsh-metaontic-content/text-only'
 
 const read = path => readFileSync(path, 'utf8')
@@ -36,7 +36,7 @@ test('静态预设挂载人设模块，完整系统提示词，覆盖通用与�
   ])
   // 固定审核后的组合全文，修改文案须复核后更新摘要。
   assert.equal(hash('sha256', systemPrompt.replaceAll('\r\n', '\n')),
-    '6719acbc2f9fa686443316c3d01b01df237a2bbd2ea55e8b7bea8caa9052c6a9')
+    'ea85df52af8d16d56ff0d82ebbabb5004becd819e1c8296ebfa03ce8550ecba3')
 })
 
 test('预设只挂载文字限制、人设和上下文压缩', () => {

@@ -35,6 +35,12 @@
       const empty = { name: '', appid: '', secret: '' }
       const Page = () => {
         const [accounts, setAccounts] = useState<Account[]>([])
+        const [themes, setThemes] = useState<Record<string, string>>({})
+        const [layout, setLayout] = useState('smart')
+        const [previewOpen, setPreviewOpen] = useState(false)
+        const [sample, setSample] = useState('## 第一炉面包\n清晨，巷子里最先亮起的是面包店的灯。\n> 刚出炉的吐司，要等凉透再切。\n### 今天的出炉时间\n- **七点半** 牛角包\n- **八点半** 原味吐司\n---\n路过时，进来坐坐吧。')
+        const [preview, setPreview] = useState('')
+        const [previewError, setPreviewError] = useState('')
         const [edit, setEdit] = useState('')
         const [form, setForm] = useState(empty)
         const [busy, setBusy] = useState('status')
@@ -76,13 +82,14 @@
           try {
             const response = await postSettings(action === 'status' || action === 'remove'
               ? { action, appid: edit } : { action, edit, ...form }, signal)
-            const data = await response.json().catch(() => null) as { accounts: Account[]; error?: string } | null
+            const data = await response.json().catch(() => null) as { accounts: Account[]; layouts?: Record<string, string>; error?: string } | null
             if (signal?.aborted) return
             if (!response.ok || !data) throw Error(data?.error || '无法访问设置，请在本机登录 DSH 后重试')
             if (action === 'test') {
               setConnected(true)
               setMessage('微信鉴权成功。草稿和素材权限将在同步时验证。')
             } else {
+              if (data.layouts) setThemes(data.layouts)
               setLoaded(true)
               setAccounts(data.accounts)
               const next = data.accounts.find(item => item.appid === form.appid)
@@ -105,6 +112,24 @@
           void request('status', controller.signal)
           return () => controller.abort()
         }, [])
+        useEffect(() => {
+          const controller = new AbortController()
+          const { signal } = controller
+          setPreview('')
+          setPreviewError('')
+          async function renderPreview() {
+            try {
+              const response = await postSettings({ action: 'preview', layout, text: sample }, signal)
+              const data = await response.json()
+              if (!response.ok || typeof data.html !== 'string') throw Error(data.error || '无法预览')
+              if (!signal.aborted) setPreview(data.html)
+            } catch (error) {
+              if (!signal.aborted) setPreviewError(error instanceof Error ? error.message : '无法预览')
+            }
+          }
+          const timer = previewOpen && sample.trim() ? setTimeout(renderPreview, 180) : undefined
+          return () => { clearTimeout(timer); controller.abort() }
+        }, [layout, sample, previewOpen])
         const line = '1px solid color-mix(in srgb,currentColor 16%,transparent)'
         const row = { display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 10 }
         const hint = { fontSize: 13, opacity: .72, lineHeight: 1.6, margin: 0 }
@@ -153,6 +178,27 @@
             h('span', { role: 'status', style: hint }, copyHint)),
           h('p', { style: hint }, '由 ipify 查询。使用代理或多条网络线路时，请以微信检测到的 IP 为准。'),
           h('p', { style: hint }, '同步时说“把这篇文章同步到「公众号名称」的草稿箱”，并附上本篇封面。每次需确认，不会自动发布。'),
+          Object.keys(themes).length > 0 && h('details', {
+            onToggle: (e: { currentTarget: HTMLDetailsElement }) => setPreviewOpen(e.currentTarget.open),
+            style: { border: line, padding: 14, borderRadius: 12, minWidth: 0 },
+          }, h('summary', { style: { cursor: 'pointer', fontWeight: 600 } }, '排版预览 · 8 种样式'),
+          previewOpen && h('div', { style: { display: 'grid', gap: 12, paddingTop: 12 } },
+            h('p', { style: hint }, '替换示例正文即可本机预览。回到创作会话回复编号或样式名称即可选用。预览不会保存或同步。'),
+            h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(116px,1fr))', gap: 6 } },
+              ...Object.entries(themes).map(([key, name], index) => h('button', {
+                key, type: 'button', 'aria-pressed': layout === key, onClick: () => setLayout(key),
+                style: { border: layout === key ? '1px solid #15996b' : line, borderRadius: 8,
+                  background: layout === key ? 'rgba(23,167,107,.15)' : 'transparent', padding: '9px 3px',
+                  cursor: 'pointer', color: 'inherit', fontWeight: layout === key ? 600 : 400 },
+              }, (index + 1) + ' ' + name))),
+            h('textarea', { 'aria-label': '预览正文', placeholder: '在此粘贴正文', rows: 4, value: sample,
+              style: { resize: 'vertical', border: line, borderRadius: 8, padding: 10, background: 'transparent', color: 'inherit' },
+              onChange: (e: { target: HTMLTextAreaElement }) => setSample(e.target.value) }),
+            previewError ? h('span', { role: 'alert' }, previewError) : preview && h('iframe', {
+              title: themes[layout] + '排版预览', sandbox: '',
+              style: { width: '100%', maxWidth: 390, height: 420, margin: 'auto', border: line, borderRadius: 10 },
+              srcDoc: '<!doctype html><style>body{background:white;color:#222;margin:20px;overflow-wrap:anywhere;font-family:system-ui}</style>' + preview,
+            }))),
           !loaded ? (busy ? '正在加载设置…' : button('status', '重新加载')) :
             h('div', { style: { display: 'grid', gap: 15, minWidth: 0 } },
               accounts.length > 0 && h('div', { style: { display: 'grid', gap: 6, maxHeight: 195, overflowY: 'auto' } },

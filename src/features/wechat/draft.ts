@@ -1,6 +1,6 @@
-import { formatArticle, layouts, type Layout } from './layout.js'
-import { cacheToken, clearToken, readToken } from './token-cache.js'
-import type { Account } from './settings.js'
+import { formatArticle, isLayout, layouts, type Layout } from './layout.js'
+import { cacheToken, clearToken, readToken } from '../../runtime/token-cache.js'
+import type { Account } from '../../runtime/settings.js'
 
 interface Ref { attachmentId: string; name?: string }
 interface Message { source?: { kind: string }; content: { type: string; attachment?: Ref }[] }
@@ -61,7 +61,7 @@ export function createDraft(ctx: Host, read: () => Account[], names = read().map
       type: 'object', additionalProperties: false, required: ['title', 'content'],
       properties: {
         title: { type: 'string' }, content: { type: 'string' },
-        layout: { type: 'string', enum: Object.keys(layouts), description: '默认 smart 青绿，用户指定暖棕用 warm，要求保留纯文本用 plain' },
+        layout: { type: 'string', enum: Object.keys(layouts), description: '沿用本篇选定的排版，未指定时默认 smart。' + Object.entries(layouts).map(([key, name], i) => `${i + 1} ${name}=${key}`).join('，') },
         account: { type: 'string', enum: names, description: '用户指定的公众号名称' },
         coverId: { type: 'string', description: '仅填写用户为本篇明确提供的永久图片素材 ID，使用附件时省略' },
       },
@@ -74,7 +74,7 @@ export function createDraft(ctx: Host, read: () => Account[], names = read().map
       if (typeof input?.title !== 'string' || typeof input.content !== 'string') return '需要标题和正文'
       const title = input.title.trim()
       const layout = input.layout ?? 'smart'
-      if (typeof layout !== 'string' || !Object.hasOwn(layouts, layout)) return '请选择青绿、暖棕或纯文本排版'
+      if (!isLayout(layout)) return '请选择排版：' + Object.values(layouts).join('、')
       const content = formatArticle(title, input.content, layout)
       if (!title || !content || /[\r\n]/.test(title)) return '请提供单行标题和非空正文'
       const accounts = read()

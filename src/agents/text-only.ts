@@ -1,5 +1,5 @@
-import { draftAccounts } from '../app/settings.js'
-import { createDraft, type Host } from '../app/wechat.js'
+import { draftAccounts } from '../runtime/settings.js'
+import { createDraft, type Host } from '../features/wechat/draft.js'
 
 export const inject = ['tools']
 

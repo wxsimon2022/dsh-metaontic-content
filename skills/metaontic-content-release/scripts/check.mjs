@@ -23,8 +23,11 @@ for (const path of paths) {
   assert.ok(['README.md', 'package.json'].includes(path) || allowed.some(re => re.test(path)), path)
   assert.equal(tar('-xOf', file, 'package/' + path), readFileSync(path, 'utf8'), path + ' 与当前构建不一致')
 }
-for (const path of ['package.json', 'README.md', 'dist/app/plugin.js', pkg.dsh.bundle.patch, ...Object.values(pkg.exports)]) {
-  for (const lang of ['zh', 'en']) assert.ok(paths.includes(path.replace(/^\.\//, '').replace('*', lang)), path)
+for (const path of ['package.json', 'README.md', 'dist/runtime/plugin.js', pkg.dsh.bundle.patch, ...Object.values(pkg.exports)]) {
+  assert.ok(paths.includes(path.replace(/^\.\//, '').replace('*', 'zh')), path)
+}
+for (const path of ['locale/*.json', 'presets/content-creator/locale/*.json']) {
+  for (const lang of ['zh', 'en']) assert.ok(paths.includes(path.replace('*', lang)), path)
 }
 const integrity = 'sha512-' + hash('sha512', readFileSync(file), 'base64')
 console.log({ file, integrity, files: paths.length, next: nextVersion(version) })

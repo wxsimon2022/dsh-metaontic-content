@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { formatArticle } from '../dist/app/layout.js'
+import { formatArticle } from '../dist/features/wechat/layout.js'
 
 test('手机排版保留层级、引文、列表顺序和分隔线，仅移除首行重复主标题', () => {
   const html = formatArticle('标题', '# 标题\r\n## 章节\n### 内容\n> 引文\n- 项目\n3. 三\n---\n# 结尾')

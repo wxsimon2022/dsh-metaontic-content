@@ -1,5 +1,5 @@
 import { apply as applyPersona } from '@deepseek-ai/dsh-persona'
-import { systemPrompt } from './prompts/content-creator.js'
+import { systemPrompt } from '../features/content/prompts/content-creator.js'
 
 export { inject } from '@deepseek-ai/dsh-persona'
 

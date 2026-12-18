@@ -2,8 +2,8 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { readFileSync } from 'node:fs'
 import ts from 'typescript'
-import { systemPrompt } from '../dist/agents/prompts/index.js'
-import { wechat } from '../dist/agents/prompts/wechat/index.js'
+import { systemPrompt } from '../dist/features/content/prompts/index.js'
+import { wechat } from '../dist/features/content/prompts/wechat/index.js'
 
 const sections = ['planning', 'headline', 'structure', 'writing', 'style', 'polishing', 'review']
 
@@ -11,7 +11,7 @@ test('每个模块非空、顺序固定且只注入一次', async () => {
   const parts = {}
   for (const key of ['base', 'intent', 'interaction', ...sections, 'boundaries']) {
     const path = sections.includes(key) ? 'wechat/' + key : key
-    const part = (await import('../dist/agents/prompts/' + path + '.js'))[key]
+    const part = (await import('../dist/features/content/prompts/' + path + '.js'))[key]
     assert.ok(part.trim(), key)
     assert.equal(systemPrompt.split(part).length, 2, key)
     parts[key] = part
@@ -35,13 +35,13 @@ test('提示词依赖树只含静态数据及数组拼接', () => {
     ...['base', 'intent', 'interaction', 'boundaries'].map(k => 'prompts/' + k),
     ...['index', ...sections].map(k => 'prompts/wechat/' + k)]
   for (const file of files) {
-    const path = 'dist/agents/' + file + '.js'
+    const path = 'dist/features/content/' + file + '.js'
     const source = ts.createSourceFile(path, readFileSync(path, 'utf8'), ts.ScriptTarget.Latest)
     function check(node) {
       if (ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) {
         if (node.moduleSpecifier) {
           const target = new URL(node.moduleSpecifier.text, new URL('../' + path, import.meta.url))
-          assert.ok(files.some(f => target.href === new URL('../dist/agents/' + f + '.js', import.meta.url).href))
+          assert.ok(files.some(f => target.href === new URL('../dist/features/content/' + f + '.js', import.meta.url).href))
         }
       }
       assert.ok(!ts.isNewExpression(node), file)

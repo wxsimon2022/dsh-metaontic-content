@@ -1,1 +1,1 @@
-export { name, apply } from './app/plugin.js'
+export { name, apply } from './runtime/plugin.js'
