@@ -5,7 +5,7 @@ description: 在 dsh-metaontic-content 仓库准备发版、演练、发布或�
 
 # MetaOntic Content 发版
 
-在项目根目录操作。使用 Node 24、npm 和本机 dsh。先读 docs/versioning.md、package.json、.npmrc，检查 git status -sb 和 artifacts/。保留未提交的用户改动。正式发版默认包含提交发版代码、发布 npm、推送 origin/main 和对应版本标签，遵守用户当次指定的范围。单独核验或演练不提交、不推送、不打标签。GitHub Release 另按用户要求创建。
+在项目根目录操作。使用 Node 24、npm 和本机 dsh。先读 docs/versioning.md、package.json、.npmrc，检查 git status -sb 和 artifacts/。保留未提交的用户改动。正式发版默认包含提交发版代码、发布 npm、推送 origin/master 和对应版本标签，遵守用户当次指定的范围。单独核验或演练不提交、不推送、不打标签。GitHub Release 另按用户要求创建。
 
 ## 决定版本
 
@@ -39,7 +39,7 @@ node --test tests/dsh.test-integration.mjs
 
 ## 锁定发版提交
 
-正式发版前核对 origin 指向 wxsimon2022/dsh-metaontic-content，检查远端 main 历史和本地、远端同名标签，遇到分叉或标签冲突先解决再上传。只提交发版相关改动，检查暂存差异和将推送的提交范围。保留无关工作。记录完整提交 SHA、版本、包路径和 SHA-512。确保通过测试的包来自该提交，有其他工作区改动时在隔离目录从该提交构建验证。续发时使用原始 SHA，不将当前 HEAD 自动当作发布来源。
+正式发版前核对 origin 指向 wxsimon2022/dsh-metaontic-content，检查远端 master 历史和本地、远端同名标签，遇到分叉或标签冲突先解决再上传。只提交发版相关改动，检查暂存差异和将推送的提交范围。保留无关工作。记录完整提交 SHA、版本、包路径和 SHA-512。确保通过测试的包来自该提交，有其他工作区改动时在隔离目录从该提交构建验证。续发时使用原始 SHA，不将当前 HEAD 自动当作发布来源。
 
 ## 发布与核验
 
@@ -65,6 +65,6 @@ node --experimental-strip-types skills/metaontic-content-release/scripts/check.m
 sh skills/metaontic-content-release/scripts/sync-git.sh "$release_sha" "$npm_version"
 ```
 
-脚本只向 origin/main 和本次 vX.Y.Z 标签推送，拒绝分叉和标签冲突。若远端已有正确目标则仅核验。同步失败时保留发版提交及原包，报告“npm 已发布，Git 同步待完成”，续发时补齐缺项，不升版、不重复上传。无法确认原始提交时不要猜测标签目标。
+脚本只向 origin/master 和本次 vX.Y.Z 标签推送，拒绝分叉和标签冲突。若远端已有正确目标则仅核验。同步失败时保留发版提交及原包，报告“npm 已发布，Git 同步待完成”，续发时补齐缺项，不升版、不重复上传。无法确认原始提交时不要猜测标签目标。
 
-仅在 npm 和 Git 均核验通过后报告发版完成，附 npm 地址、origin/main 是否包含发版提交、完整 SHA、远端标签及链接。
+仅在 npm 和 Git 均核验通过后报告发版完成，附 npm 地址、origin/master 是否包含发版提交、完整 SHA、远端标签及链接。

@@ -15,8 +15,8 @@ ref="refs/tags/$tag"
 if git show-ref --verify --quiet "$ref"; then
   [ "$(git rev-parse "$ref^{commit}")" = "$sha" ] || fail '本地同名标签指向不同提交'
 fi
-git fetch --no-tags origin refs/heads/main
-main=$(git rev-parse FETCH_HEAD)
+git fetch --no-tags origin refs/heads/master
+master=$(git rev-parse FETCH_HEAD)
 remote_tag() {
   refs=$(git ls-remote origin "$ref" "$ref^{}") || return 1
   printf '%s\n' "$refs" | awk -v ref="$ref" '$2==ref {a=$1} $2==ref"^{}" {b=$1} END {print b ? b : a}'
@@ -24,9 +24,9 @@ remote_tag() {
 existing=$(remote_tag)
 [ -z "$existing" ] || [ "$existing" = "$sha" ] || fail '远端同名标签冲突，停止推送'
 set --
-if ! git merge-base --is-ancestor "$sha" "$main"; then
-  git merge-base --is-ancestor "$main" "$sha" || fail '远端 main 已分叉，停止推送'
-  set -- "$sha:refs/heads/main"
+if ! git merge-base --is-ancestor "$sha" "$master"; then
+  git merge-base --is-ancestor "$master" "$sha" || fail '远端 master 已分叉，停止推送'
+  set -- "$sha:refs/heads/master"
 fi
 if [ -z "$existing" ]; then
   if ! git show-ref --verify --quiet "$ref"; then
@@ -35,8 +35,8 @@ if [ -z "$existing" ]; then
   set -- "$@" "$ref:$ref"
 fi
 if [ "$#" -gt 0 ]; then git push --atomic origin "$@"; fi
-git fetch --no-tags origin refs/heads/main
-git merge-base --is-ancestor "$sha" FETCH_HEAD || fail '远端 main 缺少发版提交'
+git fetch --no-tags origin refs/heads/master
+git merge-base --is-ancestor "$sha" FETCH_HEAD || fail '远端 master 缺少发版提交'
 verified=$(remote_tag)
 [ "$verified" = "$sha" ] || fail '远端标签核验失败'
-printf '已核验 origin/main 和 %s 对应发版提交 %s\n' "$tag" "$sha"
+printf '已核验 origin/master 和 %s 对应发版提交 %s\n' "$tag" "$sha"

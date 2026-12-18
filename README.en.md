@@ -1,34 +1,26 @@
 # MetaOntic Content
 
-[简体中文](README.md) · [Usage examples](plugin-detail.en.md) · [Changelog](CHANGELOG.md)
+[简体中文](README.md)
 
-MetaOntic Content adds **Content Creator** to DeepSeek Harness. Use a native DSH conversation to explore topics, compare headlines, plan an article or revise a draft. The assistant defaults to Simplified Chinese.
+Choose **Content Creator** in DSH and tell it what you want to write and who you want to reach. Start with an idea or paste a draft for editing.
 
-## Build and try locally
+## Plan, write, and edit
 
-Use Node.js 24, npm and the DSH CLI. The host integration was tested with DSH 0.3.0-rc.2. Run the following from the repository root in a fresh shell.
+| Task | Example request |
+| --- | --- |
+| Find an angle | I run a neighborhood bakery. Give me five story ideas about how we decide what to bake each day. |
+| Draft headlines and an outline | Give me three headlines and a WeChat article outline about why we run out of certain breads. |
+| Write an article | Use the second headline. Open with a regular who came in after work and missed the last loaf. |
+| Revise a passage | Keep the owner's quotes, trim the opening to 50 words, and remove the sales pitch at the end. |
+| Adapt for video | Turn this article into a one-minute voiceover. Start with the answer to the customer's question. |
 
-```sh
-npm ci
-npm run typecheck
-npm test
-npm pack
-export DSH_HOME="$(mktemp -d)"
-version=$(node -p "require('./package.json').version")
-dsh plugin --profile web add "$PWD/artifacts/dsh-metaontic-content-$version.tgz" --offline
-dsh web
-```
+## Save drafts to WeChat Official Accounts
 
-Choose **Content Creator** in a new conversation. Model use follows your DSH provider and billing settings. The default preset restricts inherited tools. Paste text directly into chat.
+- **Manage multiple accounts.** Add accounts, rename them, and test connections in WeChat Official Account settings.
+- **Set up the IP allowlist.** Copy the public IPv4 address shown in settings into the WeChat allowlist. Refresh the address after switching networks.
+- **Choose a cover for each article.** Attach one PNG or JPEG up to 2 MB, or provide a permanent image media ID from the selected account.
+- **Review before saving.** Confirm the account, title, and text to create a new draft with plain-text paragraphs. Existing drafts stay intact. The assistant never publishes automatically.
 
-## Development
+Attach your cover and try this request.
 
-Run `npm run build` to compile TypeScript. The root `cordis.patch.yml` is maintained in source control and packaged unchanged. Run `npm run test:dsh` for an isolated host registration test without a model request. It repacks the current version in `artifacts/`. To test an existing archive without replacing it, run `node --test tests/dsh.test-integration.mjs`.
-
-## Local device ID
-
-On first load, the plugin creates a random UUID in `~/.metaontic/content/device-id` on the DSH host. Profiles using the same home directory share it. Updates and uninstallation leave it in place. The plugin does not collect hardware identifiers or send the ID to a server or model. Deleting the file causes a new ID to be created on the next load.
-
-## License
-
-See the [MetaOntic Content Source-Available License 1.0](LICENSE) and [third-party notices](THIRD_PARTY_NOTICES.md). The Chinese license terms govern.
+> Use this image as the cover and save the final article to the Corner Bakery account’s WeChat drafts.
