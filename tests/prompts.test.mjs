@@ -9,7 +9,7 @@ const sections = ['planning', 'headline', 'structure', 'writing', 'style', 'poli
 
 test('每个模块非空、顺序固定且只注入一次', async () => {
   const parts = {}
-  for (const key of ['base', 'intent', 'interaction', ...sections, 'boundaries']) {
+  for (const key of ['base', 'writer', 'intent', 'interaction', ...sections, 'boundaries']) {
     const path = sections.includes(key) ? 'wechat/' + key : key
     const part = (await import('../dist/features/content/prompts/' + path + '.js'))[key]
     assert.ok(part.trim(), key)
@@ -18,7 +18,7 @@ test('每个模块非空、顺序固定且只注入一次', async () => {
   }
   assert.ok(wechat.startsWith('## 微信公众号专项规则\n以下专项规则仅在微信公众号'))
   assert.ok(wechat.endsWith(sections.map(key => parts[key]).join('\n\n')))
-  assert.equal(systemPrompt, [parts.base, parts.intent, parts.interaction, wechat, parts.boundaries].join('\n\n'))
+  assert.equal(systemPrompt, [parts.base, parts.writer, parts.intent, parts.interaction, wechat, parts.boundaries].join('\n\n'))
   assert.ok(!systemPrompt.includes('undefined'))
 })
 
@@ -31,7 +31,7 @@ test('保留意图、真实性、素材隔离和同次审校规则', () => {
 })
 
 test('提示词依赖树只含静态数据及数组拼接', () => {
-  const files = ['prompts/content-creator', 'prompts/index',
+  const files = ['prompts/content-creator', 'prompts/index', 'prompts/writer',
     ...['base', 'intent', 'interaction', 'boundaries'].map(k => 'prompts/' + k),
     ...['index', ...sections].map(k => 'prompts/wechat/' + k)]
   for (const file of files) {
