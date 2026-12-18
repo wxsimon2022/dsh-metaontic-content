@@ -2,25 +2,24 @@
 
 [简体中文](README.md)
 
-Choose **Content Creator** in DSH and tell it what you want to write and who you want to reach. Start with an idea or paste a draft for editing.
+MetaOntic’s **Content Creator** in DSH turns ideas and interview notes into WeChat articles. It can also polish a draft, adapt an article into a short video script, and save the finished article to a WeChat Official Account after you confirm.
 
-## Plan, write, and edit
+## Plan an article
 
-| Task | Example request |
-| --- | --- |
-| Find an angle | I run a neighborhood bakery. Give me five story ideas about how we decide what to bake each day. |
-| Draft headlines and an outline | Give me three headlines and a WeChat article outline about why we run out of certain breads. |
-| Write an article | Use the second headline. Open with a regular who came in after work and missed the last loaf. |
-| Revise a passage | Keep the owner's quotes, trim the opening to 50 words, and remove the sales pitch at the end. |
-| Adapt for video | Turn this article into a one-minute voiceover. Start with the answer to the customer's question. |
+- **Find an angle.** Explore different ways to cover a topic based on your audience, the focus of your account, and the material you have.
+- **Compare headlines.** Choose from headlines that emphasize different aspects of your story.
+- **Build an outline.** Map out the opening, key points, and ending around a central idea.
+
+## Write and revise
+
+- **Turn notes into an article.** Develop interviews, anecdotes, or an outline into a draft with your preferred length, point of view, and tone.
+- **Continue in the same conversation.** Reuse the headline, outline, and material you’ve chosen to write one section at a time or draft the entire article.
+- **Edit selected passages.** Tighten the opening, adjust the tone, or rewrite the ending while preserving specific quotes and leaving other sections intact.
+- **Adapt an article for video.** Condense the key points into a conversational voiceover script that fits your target duration.
 
 ## Save drafts to WeChat Official Accounts
 
-- **Manage multiple accounts.** Add accounts, rename them, and test connections in WeChat Official Account settings.
-- **Set up the IP allowlist.** Copy the public IPv4 address shown in settings into the WeChat allowlist. Refresh the address after switching networks.
-- **Choose a cover for each article.** Attach one PNG or JPEG up to 2 MB, or provide a permanent image media ID from the selected account.
-- **Review before saving.** Confirm the account, title, and text to create a new draft with plain-text paragraphs. Existing drafts stay intact. The assistant never publishes automatically.
-
-Attach your cover and try this request.
-
-> Use this image as the cover and save the final article to the Corner Bakery account’s WeChat drafts.
+- **Manage multiple accounts.** Add or rename accounts, test connections, and select the destination by name.
+- **Set up the IP allowlist.** Copy the automatically detected public IP address in one click and refresh it after switching networks.
+- **Choose a cover for each article.** Attach a PNG or JPEG image up to 2 MB or specify a permanent image from the selected account’s media library.
+- **Review before saving.** Confirm the account, headline, and article text to save a new draft with plain-text paragraphs. Existing drafts stay intact. You decide when to publish.
