@@ -4,6 +4,8 @@
 
 MetaOntic’s **Content Creator** in DSH turns ideas and interview notes into WeChat articles. It can also polish a draft, adapt an article into a short video script, and save the finished article to a WeChat Official Account after you confirm.
 
+Install the npm package [dsh-metaontic-content](https://www.npmjs.com/package/dsh-metaontic-content) through DSH’s plugin manager. Then select **Content Creator** in a new conversation.
+
 ## Plan an article
 
 - **Find an angle.** Explore different ways to cover a topic based on your audience, the focus of your account, and the material you have.
