@@ -123,7 +123,9 @@ test('公众号独立设置页注册，重复加载、释放和重挂载', () =>
       assert.equal(options.label(), '微信公众号')
       assert.equal(typeof options.order, 'number')
       assert.ok(pkg.dsh.client.inject.includes('@deepseek-ai/dsh-client-ui-settings'))
-      assert.match(page(), /微信公众号设置[\s\S]*正在加载设置/)
+      const content = page()
+      assert.match(content, /微信公众号设置[\s\S]*正在加载设置/)
+      assert.match(content, /本机公网出口 IP.*IP 白名单/)
       count++
       return () => { count-- }
     },

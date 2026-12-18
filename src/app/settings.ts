@@ -1,3 +1,4 @@
+import { isIPv4 } from 'node:net'
 import { randomUUID } from 'node:crypto'
 import { mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import type { IncomingMessage, ServerResponse } from 'node:http'
@@ -55,6 +56,16 @@ function field(value: unknown) {
 
 async function handle(input: Record<string, unknown>, signal: AbortSignal) {
   if (input.action === 'status') return status()
+  if (input.action === 'publicIp') {
+    try {
+      const response = await fetch('https://api.ipify.org', {
+        redirect: 'error', signal: AbortSignal.any([signal, AbortSignal.timeout(5000)]),
+      })
+      const ip = (await response.text()).trim()
+      if (response.ok && isIPv4(ip)) return { ip }
+    } catch { /* 查询失败时仍可手动配置 */ }
+    return { ip: null }
+  }
   const appid = field(input.appid)
   const items = local()
   const previous = accounts().find(item => item.appid === appid)
@@ -78,6 +89,10 @@ async function handle(input: Record<string, unknown>, signal: AbortSignal) {
   if (input.action !== 'test') throw new InputError('未知操作')
   const auth = await authenticate(appid, secret, signal)
   if (typeof auth.access_token !== 'string' || !auth.access_token || auth.errcode) {
+    if (Number(auth.errcode) === 40164) {
+      const ip = String(auth.errmsg).match(/invalid ip\s+([\d.]+)/i)?.[1]
+      if (ip && isIPv4(ip)) throw new InputError('请将微信检测到的出口 IP ' + ip + ' 加入该公众号的 IP 白名单后重试。')
+    }
     throw new InputError('鉴权失败，请检查账号、密钥和 IP 白名单。微信错误码 ' + Number(auth.errcode ?? -1))
   }
   return { connected: true }

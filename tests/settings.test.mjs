@@ -82,3 +82,16 @@ test('多账号即时生效，密钥隔离，指定目标后只上传本次附�
   await request('remove', a)
   assert.deepEqual(root.getAll(), [])
 })
+
+test('查询出口 IP 不发送账号凭据，忽略无效响应，鉴权时优先提示微信看到的 IP', async t => {
+  let value = '203.0.113.7\n'
+  const mock = t.mock.method(globalThis, 'fetch', async () => new Response(value))
+  assert.deepEqual(await request('publicIp'), { ip: '203.0.113.7' })
+  const [url, options] = mock.mock.calls[0].arguments
+  assert.equal(url, 'https://api.ipify.org')
+  assert.equal(options.body, undefined)
+  value = '999.10.10.10'
+  assert.deepEqual(await request('publicIp'), { ip: null })
+  value = JSON.stringify({ errcode: 40164, errmsg: 'invalid ip 203.0.113.9, not in whitelist' })
+  assert.match((await request('test', { appid: 'wxnew', secret: 'test-secret' }, 400)).error, /203\.0\.113\.9/)
+})

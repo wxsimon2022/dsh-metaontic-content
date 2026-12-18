@@ -42,6 +42,26 @@
         const [failed, setFailed] = useState(false)
         const [loaded, setLoaded] = useState(false)
         const [connected, setConnected] = useState(false)
+        const [ip, setIp] = useState<string | null>(null)
+        const [copyHint, setCopyHint] = useState('')
+        async function lookupIp(signal?: AbortSignal) {
+          setIp(null)
+          setCopyHint('')
+          try {
+            const response = await postSettings({ action: 'publicIp' }, signal)
+            const data = response.ok && await response.json()
+            if (!signal?.aborted) setIp(data?.ip || '')
+          } catch {
+            if (!signal?.aborted) setIp('')
+          }
+        }
+        async function postSettings(body: unknown, signal?: AbortSignal) {
+          return fetch(new URL('plugins/' + id + '/wechat', document.baseURI), {
+            method: 'POST', mode: 'same-origin', redirect: 'error', signal,
+            headers: { 'Content-Type': 'application/json', 'X-MetaOntic-Settings': '1' },
+            body: JSON.stringify(body),
+          })
+        }
         const credentials = form.appid.trim() && (edit || form.secret.trim())
         function select(account?: Account) {
           setEdit(account?.appid ?? '')
@@ -54,12 +74,8 @@
           setFailed(false)
           setMessage('')
           try {
-            const url = new URL('plugins/' + id + '/wechat', document.baseURI)
-            const response = await fetch(url, {
-              method: 'POST', mode: 'same-origin', redirect: 'error', signal,
-              headers: { 'Content-Type': 'application/json', 'X-MetaOntic-Settings': '1' },
-              body: JSON.stringify(action === 'status' || action === 'remove' ? { action, appid: edit } : { action, edit, ...form }),
-            })
+            const response = await postSettings(action === 'status' || action === 'remove'
+              ? { action, appid: edit } : { action, edit, ...form }, signal)
             const data = await response.json().catch(() => null) as { accounts: Account[]; error?: string } | null
             if (signal?.aborted) return
             if (!response.ok || !data) throw Error(data?.error || '无法访问设置，请在本机登录 DSH 后重试')
@@ -85,6 +101,7 @@
         }
         useEffect(() => {
           const controller = new AbortController()
+          void lookupIp(controller.signal)
           void request('status', controller.signal)
           return () => controller.abort()
         }, [])
@@ -122,6 +139,19 @@
             h('h3', { style: { fontSize: 19, margin: 0 } }, '微信公众号设置'),
             loaded && h('button', { type: 'button', disabled: !!busy, onClick: () => select(),
               style: { border: line, background: 'transparent', color: 'inherit', padding: '7px 12px', borderRadius: 8, cursor: 'pointer' } }, '＋ 添加公众号')),
+          h('p', { style: { margin: 0, lineHeight: 1.6 } },
+            h('strong', null, '测试连接前，'),
+            '请在微信公众平台将运行 DSH 的本机公网出口 IP 加入该公众号的 IP 白名单。请勿填写局域网 IP。'),
+          h('div', { style: row },
+            ip ? h('code', { style: { fontSize: 16, userSelect: 'all' } }, ip)
+              : h('span', { style: hint }, ip === null ? '正在查询出口 IP…' : '未能获取出口 IP，请重试或手动确认。'),
+            ip && h('button', { type: 'button', onClick: async () => {
+              try { await navigator.clipboard.writeText(ip); setCopyHint('已复制') }
+              catch { setCopyHint('请手动复制上方 IP') }
+            } }, '复制 IP'),
+            ip !== null && h('button', { type: 'button', onClick: () => void lookupIp() }, '重新查询'),
+            h('span', { role: 'status', style: hint }, copyHint)),
+          h('p', { style: hint }, '由 ipify 查询。使用代理或多条网络线路时，请以微信检测到的 IP 为准。'),
           h('p', { style: hint }, '同步时说“把这篇文章同步到「公众号名称」的草稿箱”，并附上本篇封面。每次需确认，不会自动发布。'),
           !loaded ? (busy ? '正在加载设置…' : button('status', '重新加载')) :
             h('div', { style: { display: 'grid', gap: 15, minWidth: 0 } },
