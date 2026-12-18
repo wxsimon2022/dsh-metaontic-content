@@ -32,6 +32,8 @@ export function apply(ctx) {
       const prompt = await ctx.systemPrompt.assemble({ scope: key })
       assert.ok(JSON.stringify(prompt).includes('微信公众号专项规则'), '未加载插件提示词')
       assert.deepEqual(ctx.tools.getAll(key).map(tool => tool.name), ['metaontic_wechat_draft'])
+      const [declared] = ctx.tools.getAll(key)
+      assert.strictEqual(ctx.tools.get(declared.name, key), declared)
       assert.ok(!ctx.tools.getAll().some(tool => tool.name === 'metaontic_wechat_draft'))
       assert.ok(scope.ctx.get('approval')?.request, '缺少审批服务')
       assert.ok(scope.ctx.get('attachments')?.readImage, '缺少附件服务')

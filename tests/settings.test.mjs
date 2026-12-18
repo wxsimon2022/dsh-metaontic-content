@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { mkdtempSync, rmSync, statSync } from 'node:fs'
+import { mkdtempSync, readdirSync, rmSync, statSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { Readable } from 'node:stream'
@@ -55,7 +55,7 @@ test('多账号即时生效，密钥隔离，指定目标后只上传本次附�
     calls.push(new URL(url).pathname)
     if (url.endsWith('/stable_token')) {
       assert.equal(JSON.parse(options.body).secret, b.secret)
-      return Response.json({ access_token: 'test-token' })
+      return Response.json({ access_token: 'test-token', expires_in: 7200 })
     }
     assert.equal(new URL(url).searchParams.get('access_token'), 'test-token')
     if (url.includes('add_material')) {
@@ -69,16 +69,23 @@ test('多账号即时生效，密钥隔离，指定目标后只上传本次附�
   const messages = [{ source: { kind: 'user' }, content: [{ type: 'image', attachment: { attachmentId: 'old' } }] },
     { source: { kind: 'user' }, content: [] }]
   const exec = { agent: { session: { deriveMessages: () => messages } }, signal: new AbortController().signal }
-  const run = account => root.getAll()[0].execute({ title: '文', content: '内容', account }, exec)
+  const [declared] = root.getAll()
+  assert.strictEqual(root.get(declared.name), declared)
+  assert.strictEqual(root.getAll()[0], declared)
+  const run = account => root.get(declared.name).execute({ title: '文', content: '内容', account }, exec)
   assert.match(await run(), /请先指定/)
   assert.match(await run(b.name), /未同步/)
   assert.equal(calls.length, 1)
   messages[1].content.push({ type: 'image', attachment: { attachmentId: 'latest' } })
   assert.match(await run(b.name), /draft-id/)
   assert.match(reason, /账号乙/)
-  assert.deepEqual(calls.slice(1), ['/cgi-bin/stable_token', '/cgi-bin/material/add_material', '/cgi-bin/draft/add'])
+  assert.deepEqual(calls.slice(1), ['/cgi-bin/material/add_material', '/cgi-bin/draft/add'])
+  const dir = join(home, ".metaontic/content/tokens")
+  assert.equal(statSync(join(dir, readdirSync(dir)[0])).mode & 0o777, 0o600)
   await request('remove', b)
+  assert.deepEqual(readdirSync(dir), [])
   assert.equal(root.getAll().length, 1)
+  assert.notStrictEqual(root.get(declared.name), declared)
   await request('remove', a)
   assert.deepEqual(root.getAll(), [])
 })
@@ -94,4 +101,20 @@ test('查询出口 IP 不发送账号凭据，忽略无效响应，鉴权时优�
   assert.deepEqual(await request('publicIp'), { ip: null })
   value = JSON.stringify({ errcode: 40164, errmsg: 'invalid ip 203.0.113.9, not in whitelist' })
   assert.match((await request('test', { appid: 'wxnew', secret: 'test-secret' }, 400)).error, /203\.0\.113\.9/)
+})
+
+test('本机令牌隔离，遵循微信有效期和 7200 秒上限', async t => {
+  const { cacheToken, readToken } = await import('../dist/app/token-cache.js')
+  let now = Date.now()
+  t.mock.method(Date, 'now', () => now)
+  cacheToken('a', 's', now, 'long', 9000)
+  cacheToken('b', 's', now, 'short', 10)
+  assert.equal(readToken('a', 'other'), undefined)
+  assert.equal(readToken('b', 's'), 'short')
+  now += 10000
+  assert.equal(readToken('b', 's'), undefined)
+  now += 7189999
+  assert.equal(readToken('a', 's'), 'long')
+  now++
+  assert.equal(readToken('a', 's'), undefined)
 })

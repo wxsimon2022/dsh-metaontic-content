@@ -1,3 +1,4 @@
+import { clearToken } from './token-cache.js'
 import { isIPv4 } from 'node:net'
 import { randomUUID } from 'node:crypto'
 import { mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
@@ -72,6 +73,7 @@ async function handle(input: Record<string, unknown>, signal: AbortSignal) {
   if (input.action === 'remove') {
     if (!previous || previous.source) throw new InputError('该账号无法在此移除')
     save(items.filter(item => item.appid !== appid))
+    clearToken(appid, previous.secret)
     return status()
   }
   const secret = field(input.secret) || previous?.secret
@@ -84,10 +86,11 @@ async function handle(input: Record<string, unknown>, signal: AbortSignal) {
     if (input.edit && input.edit !== appid) throw new InputError('请新增账号以更换 AppID')
     if (items.some(item => item.name === name && item.appid !== appid)) throw new InputError('公众号名称重复，请使用不同名称')
     save([...items.filter(item => item.appid !== appid), { name, appid, secret }])
+    if (previous && previous.secret !== secret) clearToken(appid, previous.secret)
     return status()
   }
   if (input.action !== 'test') throw new InputError('未知操作')
-  const auth = await authenticate(appid, secret, signal)
+  const auth = await authenticate(appid, secret, signal, true)
   if (typeof auth.access_token !== 'string' || !auth.access_token || auth.errcode) {
     if (Number(auth.errcode) === 40164) {
       const ip = String(auth.errmsg).match(/invalid ip\s+([\d.]+)/i)?.[1]

@@ -1,3 +1,4 @@
+import { cacheToken, clearToken, readToken } from './token-cache.js'
 import type { Account } from './settings.js'
 
 interface Ref { attachmentId: string; name?: string }
@@ -22,8 +23,15 @@ async function post(path: string, body: unknown, signal: AbortSignal) {
   return await response.json() as Record<string, unknown>
 }
 
-export function authenticate(appid: string, secret: string, signal: AbortSignal) {
-  return post('stable_token', { grant_type: 'client_credential', appid, secret }, signal)
+export async function authenticate(appid: string, secret: string, signal: AbortSignal, probe = false): Promise<Record<string, unknown>> {
+  const token = !probe && readToken(appid, secret)
+  if (token) return { access_token: token }
+  const issued = Date.now()
+  const result = await post('stable_token', { grant_type: 'client_credential', appid, secret }, signal)
+  if (!result.errcode && typeof result.access_token === 'string' && result.access_token) {
+    cacheToken(appid, secret, issued, result.access_token, result.expires_in)
+  }
+  return result
 }
 
 function paragraphs(text: string) {
@@ -32,7 +40,7 @@ function paragraphs(text: string) {
     .map(line => '<p>' + line + '</p>').join('')
 }
 
-async function upload(image: Buffer, token: string, signal: AbortSignal) {
+async function upload(image: Buffer, token: string, signal: AbortSignal, account: Account) {
   const png = image.subarray(0, 8).toString('hex') === '89504e470d0a1a0a'
   if (image.length > 2 * 1024 * 1024 || (!png && image.subarray(0, 3).toString('hex') !== 'ffd8ff')) {
     throw new Error('请选择不超过 2 MB 的 PNG 或 JPEG 图片')
@@ -43,12 +51,12 @@ async function upload(image: Buffer, token: string, signal: AbortSignal) {
     method: 'POST', body, redirect: 'error', signal: AbortSignal.any([signal, AbortSignal.timeout(30000)]),
   })
   const result = await response.json() as { media_id?: string; errcode?: number }
+  if ([40001, 40014, 42001].includes(Number(result.errcode))) clearToken(account.appid, account.secret)
   if (!response.ok || !result.media_id) throw new Error('封面上传失败，请检查素材权限。微信错误码 ' + Number(result.errcode ?? -1))
   return result.media_id
 }
 
-export function createDraft(ctx: Host, read: () => Account[]) {
-  const names = read().map(item => item.name)
+export function createDraft(ctx: Host, read: () => Account[], names = read().map(item => item.name)) {
   if (!names.length) return
   const name = 'metaontic_wechat_draft'
   return {
@@ -101,11 +109,12 @@ export function createDraft(ctx: Host, read: () => Account[]) {
           uploading = true
           const image = await ctx.get('attachments')?.readImage(ref, exec.signal)
           if (!image) return '无法读取封面附件，未同步'
-          cover = await upload(Buffer.from(image.data), auth.access_token, exec.signal)
+          cover = await upload(Buffer.from(image.data), auth.access_token, exec.signal, account)
         }
         submitted = true
         const result = await post('draft/add?access_token=' + encodeURIComponent(auth.access_token),
           { articles: [{ title, content, thumb_media_id: cover }] }, exec.signal)
+        if ([40001, 40014, 42001].includes(Number(result.errcode))) clearToken(appid, secret)
         if (typeof result.errcode === 'number' && result.errcode !== 0) return '微信拒绝创建草稿，错误码 ' + result.errcode
         if (typeof result.media_id === 'string' && result.media_id) return '已新建草稿，未发布。media_id=' + result.media_id
       } catch {
