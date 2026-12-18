@@ -31,12 +31,15 @@ test('静态预设挂载人设模块，完整系统提示词，覆盖通用与�
   assert.equal(persona.name, pkg.name + '/persona')
   assert.equal(persona.config, undefined)
   assert.deepEqual([...systemPrompt.matchAll(/^## (.+)$/gm)].map(x => x[1]), [
-    '角色定位', '核心原则', '意图识别', '引导式交流', '上下文管理', '通用创作',
+    '角色定位', '核心原则',
+    '角色与目标', '核心原则', '意图与需求', '策划与结构', '标题与正文',
+    '风格与平台', '宣传、素材与事实', '修改、输出与自检', '工具边界',
+    '意图识别', '引导式交流', '上下文管理', '通用创作',
     '微信公众号专项规则', '真实性要求', '工具与能力边界',
   ])
   // 固定审核后的组合全文，修改文案须复核后更新摘要。
   assert.equal(hash('sha256', systemPrompt.replaceAll('\r\n', '\n')),
-    'ea85df52af8d16d56ff0d82ebbabb5004becd819e1c8296ebfa03ce8550ecba3')
+    'b87332651c39912858d0f63208d59fab57466a22627ccbf6006cefc74c5cee97')
 })
 
 test('预设只挂载文字限制、人设和上下文压缩', () => {
