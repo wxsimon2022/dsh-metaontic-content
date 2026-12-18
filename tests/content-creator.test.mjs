@@ -36,7 +36,7 @@ test('静态预设挂载人设模块，完整系统提示词，覆盖通用与�
   ])
   // 固定审核后的组合全文，修改文案须复核后更新摘要。
   assert.equal(hash('sha256', systemPrompt.replaceAll('\r\n', '\n')),
-    '65e09a7c00af12943d081b940bd78eaaf01fea826d517b579cf9c3eac22140e1')
+    '6719acbc2f9fa686443316c3d01b01df237a2bbd2ea55e8b7bea8caa9052c6a9')
 })
 
 test('预设只挂载文字限制、人设和上下文压缩', () => {

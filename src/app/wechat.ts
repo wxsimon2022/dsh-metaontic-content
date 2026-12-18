@@ -1,3 +1,4 @@
+import { formatArticle, layouts, type Layout } from './layout.js'
 import { cacheToken, clearToken, readToken } from './token-cache.js'
 import type { Account } from './settings.js'
 
@@ -34,12 +35,6 @@ export async function authenticate(appid: string, secret: string, signal: AbortS
   return result
 }
 
-function paragraphs(text: string) {
-  return text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
-    .split(/\r?\n/).map(line => line.trim()).filter(Boolean)
-    .map(line => '<p>' + line + '</p>').join('')
-}
-
 async function upload(image: Buffer, token: string, signal: AbortSignal, account: Account) {
   const png = image.subarray(0, 8).toString('hex') === '89504e470d0a1a0a'
   if (image.length > 2 * 1024 * 1024 || (!png && image.subarray(0, 3).toString('hex') !== 'ffd8ff')) {
@@ -61,11 +56,12 @@ export function createDraft(ctx: Host, read: () => Account[], names = read().map
   const name = 'metaontic_wechat_draft'
   return {
     name,
-    description: '仅在用户明确要求同步定稿到微信公众号时调用。每次新建一篇草稿，不发布。正文传纯文本，不重复标题。多账号时必须由用户指定账号名称。每次请用户随同步请求附一张封面图，或提供该号已有的永久图片素材 ID。禁止猜测 ID。失败或状态未知时禁止自动重试。',
+    description: '仅在用户明确要求同步定稿到微信公众号时调用。每次新建一篇草稿，不发布。正文保留定稿的 Markdown 排版，不重复标题，不传 HTML。多账号时必须由用户指定账号名称。每次请用户随同步请求附一张封面图，或提供该号已有的永久图片素材 ID。禁止猜测 ID。失败或状态未知时禁止自动重试。',
     parameters: {
       type: 'object', additionalProperties: false, required: ['title', 'content'],
       properties: {
         title: { type: 'string' }, content: { type: 'string' },
+        layout: { type: 'string', enum: Object.keys(layouts), description: '默认 smart 青绿，用户指定暖棕用 warm，要求保留纯文本用 plain' },
         account: { type: 'string', enum: names, description: '用户指定的公众号名称' },
         coverId: { type: 'string', description: '仅填写用户为本篇明确提供的永久图片素材 ID，使用附件时省略' },
       },
@@ -74,10 +70,12 @@ export function createDraft(ctx: Host, read: () => Account[], names = read().map
       schema: { type: 'string' },
       render: (_: unknown, text: string) => [{ type: 'text', text }],
     },
-    async execute(input: { title: string; content: string; account?: string; coverId?: string }, exec: Execution) {
+    async execute(input: { title: string; content: string; account?: string; coverId?: string; layout?: Layout }, exec: Execution) {
       if (typeof input?.title !== 'string' || typeof input.content !== 'string') return '需要标题和正文'
       const title = input.title.trim()
-      const content = paragraphs(input.content)
+      const layout = input.layout ?? 'smart'
+      if (typeof layout !== 'string' || !Object.hasOwn(layouts, layout)) return '请选择青绿、暖棕或纯文本排版'
+      const content = formatArticle(title, input.content, layout)
       if (!title || !content || /[\r\n]/.test(title)) return '请提供单行标题和非空正文'
       const accounts = read()
       const account = input.account ? accounts.find(item => item.name === input.account) : accounts.length === 1 ? accounts[0] : undefined
@@ -94,7 +92,7 @@ export function createDraft(ctx: Host, read: () => Account[], names = read().map
       if (!approval?.request || !exec?.agent || exec.signal.aborted) return '无法确认，未同步'
       const decision = await approval.request({
         agent: exec.agent, callId: exec.callId, signal: exec.signal, toolName: name,
-        reason: `向公众号「${account.name}」（AppID 尾号 ${appid.slice(-6)}）新建草稿《${title}》，不会发布。${choice}。正文如下\n${input.content}`,
+        reason: `向公众号「${account.name}」（AppID 尾号 ${appid.slice(-6)}）新建草稿《${title}》，不会发布。${choice}。排版为${layouts[layout]}。正文原稿如下\n${input.content}`,
       })
       if (decision !== 'allowed-once' || exec.signal.aborted) return '未获本次授权，未同步'
       if (!read().some(item => item.appid === appid && item.name === account.name && item.secret === secret)) return '账号设置已变更，请重新确认'

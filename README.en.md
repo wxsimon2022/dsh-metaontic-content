@@ -19,9 +19,13 @@ Install the npm package [dsh-metaontic-content](https://www.npmjs.com/package/ds
 - **Edit selected passages.** Tighten the opening, adjust the tone, or rewrite the ending while preserving specific quotes and leaving other sections intact.
 - **Adapt an article for video.** Condense the key points into a conversational voiceover script that fits your target duration.
 
+## Format articles for WeChat
+
+Format headings, bold text, quotes, lists, and dividers with spacing for mobile reading. Drafts use the teal theme by default. You can also choose warm brown or plain text. Formatting alone keeps the article in the conversation.
+
 ## Save drafts to WeChat Official Accounts
 
 - **Manage multiple accounts.** Add or rename accounts, test connections, and select the destination by name.
 - **Set up the IP allowlist.** Copy the automatically detected public IP address in one click and refresh it after switching networks.
 - **Choose a cover for each article.** Attach a PNG or JPEG image up to 2 MB or specify a permanent image from the selected account’s media library.
-- **Review before saving.** Confirm the account, headline, and article text to save a new draft with plain-text paragraphs. Existing drafts stay intact. You decide when to publish.
+- **Review before saving.** Confirm the account, headline, and article text to save a new draft with the selected formatting. Existing drafts stay intact. You decide when to publish.
